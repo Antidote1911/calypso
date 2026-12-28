@@ -1586,7 +1586,7 @@ impl Calypso {
             OpenDefault => {
                 if let Some(e) = pane.tab().first() {
                     let target = e.path.clone();
-                    self.program("xdg-open", vec![target.into()], path);
+                    self.external(move || Ok(opener::by_default(&target, &path)));
                 }
             }
             Open => {
@@ -1598,7 +1598,7 @@ impl Calypso {
                 if let Some(e) = pane.tab().first() {
                     let target = e.path.clone();
                     if !e.dir && opener::prefers_desktop(&target, &self.settings.desktop_open) {
-                        self.program("xdg-open", vec![target.into()], path);
+                        self.external(move || Ok(opener::by_default(&target, &path)));
                     } else if e.dir || archives::suffix(&target).is_some() && !vault::inside(&target) {
                         self.action(p, Go(target))
                     } else if self.settings.general.viewer && is_image(&target) {

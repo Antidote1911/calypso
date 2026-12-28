@@ -54,9 +54,32 @@ pub fn command(file: &Path, folder: &Path) -> Command {
     {
         return cmd;
     }
-    let mut cmd = Command::new("xdg-open");
-    cmd.arg(vault::fetch(file).unwrap_or_else(|_| file.to_owned()))
-        .current_dir(vault::outside(folder));
+    by_default(file, folder)
+}
+
+/// Fichier `.desktop` d'un identifiant, même masqué des menus.
+fn entry(id: &str) -> Option<PathBuf> {
+    launchers::data_dirs()
+        .iter()
+        .map(|dir| dir.join("applications").join(id))
+        .find(|path| path.is_file())
+}
+/// Application par défaut, avec le même type que les propriétés du fichier.
+/// Sur un bureau qu'il ne connaît pas, `xdg-open` devine le type d'après le seul
+/// contenu : un carnet `.nb` y devient un simple texte. Il reste en secours.
+/// À appeler hors du fil de l'interface.
+pub fn by_default(file: &Path, folder: &Path) -> Command {
+    let file = vault::fetch(file).unwrap_or_else(|_| file.to_owned());
+    let app = operations::default_app(&operations::mime_of(&file)).and_then(|id| entry(&id));
+    let mut cmd = match app {
+        Some(app) => {
+            let mut cmd = Command::new("gio");
+            cmd.arg("launch").arg(app);
+            cmd
+        }
+        None => Command::new("xdg-open"),
+    };
+    cmd.arg(file).current_dir(vault::outside(folder));
     cmd
 }
 
@@ -243,7 +266,8 @@ impl Calypso {
             return;
         }
         for file in files {
-            self.program("xdg-open", vec![file.into()], folder.clone());
+            let folder = folder.clone();
+            self.external(move || Ok(by_default(&file, &folder)));
         }
     }
 }
@@ -253,6 +277,74 @@ mod tests {
     use super::*;
     use std::fs;
     use std::os::unix::fs::{PermissionsExt, symlink};
+
+    /// Confié à une application du bureau, donc jamais exécuté.
+    fn opened(cmd: &Command, file: &Path) -> bool {
+        (cmd.get_program() == "gio" || cmd.get_program() == "xdg-open")
+            && cmd.get_args().last() == Some(file.as_os_str())
+    }
+
+    #[test]
+    fn the_chosen_application_wins_over_the_content() {
+        // Isoler XDG et le faux xdg-mime des autres tests et du vrai bureau.
+        if std::env::var_os("CALYPSO_TEST_OPEN").is_none() {
+            let tmp = tempfile::tempdir().unwrap();
+            let data = tmp.path().join("data");
+            fs::create_dir_all(data.join("mime")).unwrap();
+            fs::create_dir_all(data.join("applications")).unwrap();
+            fs::write(data.join("mime/globs2"), "50:application/x-carnet:*.nb\n").unwrap();
+            fs::write(
+                data.join("applications/carnet.desktop"),
+                "[Desktop Entry]\nType=Application\nName=Carnet\nExec=true %F\nNoDisplay=true\n",
+            )
+            .unwrap();
+            // Comme `file` : tout est du texte.
+            let tool = tmp.path().join("xdg-mime");
+            fs::write(
+                &tool,
+                r#"#!/bin/sh
+case "$2 $3" in
+    "default application/x-carnet") echo carnet.desktop ;;
+    "default text/plain") echo absent.desktop ;;
+    filetype*) echo text/plain ;;
+esac
+"#,
+            )
+            .unwrap();
+            fs::set_permissions(&tool, fs::Permissions::from_mode(0o755)).unwrap();
+            let status = Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "opener::tests::the_chosen_application_wins_over_the_content",
+                ])
+                .env("CALYPSO_TEST_OPEN", tmp.path())
+                .env("HOME", tmp.path())
+                .env("XDG_DATA_HOME", &data)
+                .env("XDG_DATA_DIRS", &data)
+                .env("PATH", tmp.path())
+                .status()
+                .unwrap();
+            assert!(status.success());
+            return;
+        }
+        let dir = PathBuf::from(std::env::var_os("CALYPSO_TEST_OPEN").unwrap());
+        let file = dir.join("essai.nb");
+        fs::write(&file, "(* texte *)").unwrap();
+        let cmd = command(&file, &dir);
+        assert_eq!(cmd.get_program(), "gio");
+        assert_eq!(
+            cmd.get_args().collect::<Vec<_>>(),
+            [
+                "launch".as_ref(),
+                dir.join("data/applications/carnet.desktop").as_os_str(),
+                file.as_os_str()
+            ]
+        );
+        // Application introuvable : le bureau décide.
+        let other = dir.join("inconnu");
+        fs::write(&other, "texte").unwrap();
+        assert_eq!(command(&other, &dir).get_program(), "xdg-open");
+    }
 
     #[test]
     fn opening_a_program_runs_it_in_its_own_folder() {
@@ -281,14 +373,13 @@ mod tests {
             fs::write(&file, "#!/bin/sh\nexit 0\n").unwrap();
             fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
             let open = command(&file, dir.path());
-            assert_eq!(open.get_program(), "xdg-open");
-            assert_eq!(open.get_args().collect::<Vec<_>>(), [file.as_os_str()]);
+            assert!(opened(&open, &file));
             let exec = run(&file, Path::new("/")).unwrap();
             assert_eq!(exec.get_program(), file);
             assert_eq!(exec.get_current_dir(), Some(dir.path()));
             fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
             assert!(run(&file, dir.path()).is_err());
-            assert_eq!(command(&file, dir.path()).get_program(), "xdg-open");
+            assert!(opened(&command(&file, dir.path()), &file));
         }
     }
 
@@ -298,12 +389,10 @@ mod tests {
         let file = dir.path().join("test");
         fs::write(&file, "#!/bin/sh\nexit 0\n").unwrap();
         fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
-        assert_eq!(command(&file, dir.path()).get_program(), "xdg-open");
+        assert!(opened(&command(&file, dir.path()), &file));
         fs::write(&file, "Un document ordinaire").unwrap();
         fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
-        let doc = command(&file, dir.path());
-        assert_eq!(doc.get_program(), "xdg-open");
-        assert_eq!(doc.get_args().next().unwrap(), file);
+        assert!(opened(&command(&file, dir.path()), &file));
         let desktop = dir.path().join("app.desktop");
         fs::write(
             &desktop,

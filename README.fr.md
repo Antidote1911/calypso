@@ -31,8 +31,8 @@ Calypso ne nécessite pas Qt, KDE Frameworks ou le bureau Plasma. Les utilitaire
 
 | Utilitaire | Utilisation |
 | --- | --- |
-| `xdg-open` et `xdg-terminal-exec` | Applications par défaut et terminal |
-| `gio` | Lanceurs issus des fichiers .desktop et opérations sur les volumes |
+| `xdg-open` et `xdg-terminal-exec` | Liens, fichiers sans application par défaut et terminal |
+| `gio` | Application par défaut des fichiers, lanceurs issus des fichiers .desktop et opérations sur les volumes |
 | GVFS avec ses modules FTP et SFTP, FUSE, `ssh` et `timeout` | Montages dans les deux volets |
 | `ffmpeg` et `ffprobe` | Miniatures et lecture vidéo |
 | `ffplay` | Son de l’aperçu et fichiers audio |

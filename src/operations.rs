@@ -223,7 +223,7 @@ pub fn ranked(mime: &str) -> (Vec<launchers::DesktopApp>, String) {
     apps.sort_by_key(|a| (a.id() != default, !a.fits));
     (apps, default)
 }
-fn default_app(mime: &str) -> Option<String> {
+pub fn default_app(mime: &str) -> Option<String> {
     output(
         "xdg-mime",
         &["query".as_ref(), "default".as_ref(), mime.as_ref()],
