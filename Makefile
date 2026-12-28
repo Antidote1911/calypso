@@ -32,5 +32,6 @@ dist: build
 	base=calypso-$$version-linux-$$(uname -m); \
 	tar --sort=name --owner=0 --group=0 --numeric-owner --transform="s,^,$$base/," \
 	    -czf "target/$$base.tar.gz" .cargo/config.toml .gitignore Cargo.toml Cargo.lock \
-	    README.md README-technical.md README.fr.md TODO.md Makefile src langues tests docs packaging target/release/calypso; \
+	    README.md README-technical.md README.fr.md TODO.md Makefile .github/workflows/release.yml \
+	    src langues tests docs packaging target/release/calypso; \
 	echo "target/$$base.tar.gz"

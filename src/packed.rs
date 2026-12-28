@@ -35,7 +35,8 @@ pub fn seven(cmd: &mut Command, pass: &str) -> io::Result<Child> {
         .map_err(|e| io::Error::other(format!("7z · {e}")))?;
     let mut input = child.stdin.take().unwrap();
     if !pass.is_empty() {
-        let _ = writeln!(input, "{pass}\n{pass}");
+        // p7zip peut demander le secret à l’ouverture, puis deux fois à l’ajout.
+        let _ = writeln!(input, "{pass}\n{pass}\n{pass}");
     }
     Ok(child)
 }
@@ -204,6 +205,11 @@ pub fn rar(
     rename_new(&tmp, dest)
 }
 fn parse(input: &str) -> io::Result<Vec<Member>> {
+    // p7zip 16 écrit l’invite sur la même ligne que le premier chemin.
+    let input = input
+        .strip_prefix("\nEnter password:\n")
+        .or_else(|| input.strip_prefix("\nEnter password (will not be echoed):"))
+        .unwrap_or(input);
     let mut out = vec![];
     for block in input.split("\n\n") {
         let mut lines = block.lines();
@@ -334,7 +340,7 @@ pub fn catalog_as(path: &Path, suffix: Option<&str>, pass: &str) -> io::Result<V
                     }
                 });
             finish(c, read)?;
-            items = parse(buf.strip_prefix("\nEnter password:\n").unwrap_or(&buf))?;
+            items = parse(&buf)?;
         }
     }
     for e in &mut items {
@@ -694,6 +700,19 @@ impl Browser {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn password_prompts_leave_the_first_member_intact() {
+        for prompt in [
+            "",
+            "\nEnter password:\n",
+            "\nEnter password (will not be echoed):",
+        ] {
+            let items = parse(&format!("{prompt}Path = été.txt\nSize = 5\n\n")).unwrap();
+            assert_eq!(items[0].path, Path::new("été.txt"));
+            assert_eq!(items[0].bytes, 5);
+        }
+    }
+
     #[test]
     fn rar_fields() {
         assert_eq!(

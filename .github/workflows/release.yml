@@ -32,7 +32,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential pkg-config libwayland-dev libxkbcommon-dev libgl1-mesa-dev \
-            libx11-dev libxi-dev libxcursor-dev libxrandr-dev desktop-file-utils fonts-dejavu-core
+            libx11-dev libxi-dev libxcursor-dev libxrandr-dev desktop-file-utils fonts-dejavu-core \
+            p7zip-full
       - name: Check formatting and run tests
         run: |
           cargo fmt --check

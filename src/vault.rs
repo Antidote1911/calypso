@@ -486,7 +486,8 @@ fn seven(
     }
     run("d", &[], &gone, stage)?;
     run("rn", &[], &names, stage)?;
-    // Arbre provisoire : les sources y sont des liens, que 7-Zip suit.
+    // p7zip 16 suit les liens vers les dossiers, mais pour un fichier il
+    // archiverait le texte du lien à la place du contenu.
     let tree = stage.join("ajouts");
     fs::create_dir(&tree)?;
     let mut tops = BTreeSet::new();
@@ -498,7 +499,21 @@ fn seven(
         let place = tree.join(at);
         fs::create_dir_all(place.parent().unwrap_or(&tree))?;
         match e {
-            Edit::Add(src, _) => std::os::unix::fs::symlink(src.canonicalize()?, &place)?,
+            Edit::Add(src, _) if src.is_dir() => {
+                std::os::unix::fs::symlink(src.canonicalize()?, &place)?;
+            }
+            Edit::Add(src, _) => {
+                p.start(src)?;
+                if fs::hard_link(src, &place).is_err() {
+                    // Entre volumes, préparer une copie dans le dossier privé.
+                    let mut input = File::open(src)?;
+                    let meta = input.metadata()?;
+                    let mut output = File::create_new(&place)?;
+                    p.stream(&mut input, &mut output)?;
+                    output.set_modified(meta.modified()?)?;
+                    output.set_permissions(meta.permissions())?;
+                }
+            }
             _ => fs::create_dir_all(&place)?,
         }
         tops.insert(at.clone());
