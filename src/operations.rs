@@ -807,9 +807,7 @@ pub fn confirm(ui: &mut Ui, req: &mut Request, first: &mut bool) -> (bool, bool)
 impl Calypso {
     pub fn program(&self, program: &str, args: Vec<std::ffi::OsString>, dir: PathBuf) {
         let mut cmd = std::process::Command::new(program);
-        let program = program.to_owned();
-        let (tx, ctx) = (self.tx.clone(), self.ctx.clone());
-        std::thread::spawn(move || {
+        self.external(move || {
             cmd.current_dir(vault::outside(&dir));
             for arg in args {
                 let path = Path::new(&arg);
@@ -820,13 +818,7 @@ impl Calypso {
                     arg
                 });
             }
-            let msg = match cmd.status() {
-                Ok(status) if status.success() => return,
-                Ok(status) => format!("{program} — {status}"),
-                Err(e) => format!("{program} — {e}"),
-            };
-            let _ = tx.send(Event::OpenError(msg));
-            ctx.request_repaint();
+            cmd
         });
     }
     pub fn window(&mut self, p: usize, kind: Special) {

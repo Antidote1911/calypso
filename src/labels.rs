@@ -94,7 +94,7 @@ const STARS: &str = "user.baloo.rating";
 const NOTE: &str = "user.xdg.comment";
 /// Lit les étiquettes d'autres applications, si le partage est demandé.
 pub fn shared(path: &Path) -> Option<Mark> {
-    if !SHARE.load(Relaxed) {
+    if !SHARE.load(Relaxed) || linux::remote_root(path) {
         return None;
     }
     let text = |key| {

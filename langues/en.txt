@@ -251,6 +251,7 @@ Description	Description
 Destination indisponible	Destination unavailable
 Deux arbres	Two trees
 Deux dossiers accessibles sont nécessaires	Two reachable folders are needed
+Deux lectures de ce dossier sont déjà en attente.	Two reads of this folder are already pending.
 Deux lots avancent ensemble s’ils n’ont aucun disque en commun.	Two batches run together if they share no disk.
 Deux sens	Both ways
 Deux volets côte à côte	Two panes side by side
@@ -471,6 +472,7 @@ Le clic bascule sans effacer la sélection	A click toggles without clearing the 
 Le fichier de préférences n’est pas lisible : rien n’est enregistré.	The preferences file cannot be read: nothing is saved.
 Le mot de passe est gardé en mémoire jusqu’à la fermeture.	The password is kept in memory until you quit.
 Le mot de passe n’est pas enregistré dans Calypso.	The password is not saved in Calypso.
+Le partage ne répond pas. Ctrl+R pour réessayer.	The share is not responding. Press Ctrl+R to retry.
 Le résultat s’affiche dans le volet. Rien n’est supprimé.	The result is shown in the pane. Nothing is deleted.
 Lecture	Read
 Lecture de la corbeille	Reading the trash

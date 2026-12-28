@@ -187,7 +187,7 @@ impl Calypso {
             }
             Call::Open(paths) => {
                 for path in paths.into_iter().filter(|p| p.is_absolute()) {
-                    let (folder, file) = if path.is_dir() {
+                    let (folder, file) = if linux::remote_root(&path) || path.is_dir() {
                         (path, None)
                     } else {
                         let Some(parent) = path.parent() else {

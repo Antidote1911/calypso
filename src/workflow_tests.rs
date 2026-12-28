@@ -420,7 +420,7 @@ fn expansion_preserves_family_order_and_selects_parents_once() {
     fs::write(d.join("a"), b"xx").unwrap();
     let mut tab = Tab::new(d.to_path_buf());
     tab.expanded = BTreeSet::from([d.join("B"), d.join("B/d")]);
-    tab.list = expanded_listing(d, false, &tab.expanded).unwrap();
+    tab.list = expanded_listing(d, false, &tab.expanded, || Ok(())).unwrap();
     tab.sort_rows();
     assert_eq!(
         tab.list

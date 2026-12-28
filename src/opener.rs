@@ -4,7 +4,41 @@ use super::*;
 use lang::t;
 use std::collections::HashMap;
 use std::ffi::OsString;
+use std::io::Read;
+use std::process::Command;
 use std::sync::{Arc, LazyLock, Mutex};
+
+/// Double-clic ou Entrée, après les règles par type et la visionneuse.
+pub fn command(file: &Path, folder: &Path) -> Command {
+    // Tester le chemin d'origine : ne jamais exécuter une copie extraite d'une archive.
+    if file.is_absolute()
+        && file.is_file()
+        && rustix::fs::access(file, rustix::fs::Access::EXEC_OK).is_ok()
+    {
+        let dir = file.parent().unwrap_or(folder);
+        if file.extension().is_some_and(|ext| ext == "desktop") {
+            let mut cmd = Command::new("gio");
+            cmd.arg("launch").arg(file).current_dir(dir);
+            return cmd;
+        }
+        // Certains volumes donnent le droit d'exécution à tous les documents.
+        // Reconnaître les binaires Linux (dont AppImage) et les scripts avec interpréteur.
+        let mut header = [0; 4];
+        if std::fs::File::open(file)
+            .and_then(|mut f| f.read_exact(&mut header))
+            .is_ok()
+            && (header == *b"\x7fELF" || header.starts_with(b"#!"))
+        {
+            let mut cmd = Command::new(file);
+            cmd.current_dir(dir);
+            return cmd;
+        }
+    }
+    let mut cmd = Command::new("xdg-open");
+    cmd.arg(vault::fetch(file).unwrap_or_else(|_| file.to_owned()))
+        .current_dir(vault::outside(folder));
+    cmd
+}
 
 /// Applications proposées directement ; les autres sont dans la fenêtre.
 const SHOWN: usize = 12;
@@ -179,7 +213,7 @@ impl Calypso {
             return;
         }
         for file in files {
-            self.external("xdg-open", Some(file), folder.clone());
+            self.program("xdg-open", vec![file.into()], folder.clone());
         }
     }
 }
@@ -187,6 +221,55 @@ impl Calypso {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    #[test]
+    fn opening_a_program_runs_it_in_its_own_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("essai $1 ; programme");
+        fs::write(&file, "#!/bin/sh\nprintf '%s' \"$#\" > resultat\n").unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
+        let mut cmd = command(&file, Path::new("/"));
+        assert_eq!(cmd.get_program(), file);
+        assert!(cmd.status().unwrap().success());
+        assert_eq!(
+            fs::read_to_string(dir.path().join("resultat")).unwrap(),
+            "0"
+        );
+
+        let binary = dir.path().join("Calypso.AppImage");
+        symlink(std::env::current_exe().unwrap(), &binary).unwrap();
+        assert_eq!(command(&binary, dir.path()).get_program(), binary);
+    }
+
+    #[test]
+    fn execution_requires_permission_and_a_recognized_format() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("test");
+        fs::write(&file, "#!/bin/sh\nexit 0\n").unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        assert_eq!(command(&file, dir.path()).get_program(), "xdg-open");
+        fs::write(&file, "Un document ordinaire").unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
+        let doc = command(&file, dir.path());
+        assert_eq!(doc.get_program(), "xdg-open");
+        assert_eq!(doc.get_args().next().unwrap(), file);
+        let desktop = dir.path().join("app.desktop");
+        fs::write(
+            &desktop,
+            "[Desktop Entry]\nType=Application\nName=Test\nExec=true\n",
+        )
+        .unwrap();
+        fs::set_permissions(&desktop, fs::Permissions::from_mode(0o755)).unwrap();
+        let cmd = command(&desktop, dir.path());
+        assert_eq!(cmd.get_program(), "gio");
+        assert_eq!(
+            cmd.get_args().collect::<Vec<_>>(),
+            ["launch".as_ref(), desktop.as_os_str()]
+        );
+    }
+
     fn choices(names: &[&str], default: bool) -> Arc<Choices> {
         let apps = names.iter().map(|n| App {
             name: n.to_string(),

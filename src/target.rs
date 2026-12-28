@@ -67,7 +67,7 @@ impl Calypso {
                 self.dirty = true;
             }
             On::CopyPath => self.ctx.copy_text(path.display().to_string()),
-            On::Terminal => self.external("xdg-terminal-exec", None, path),
+            On::Terminal => self.program("xdg-terminal-exec", vec![], path),
             On::Properties => {
                 self.dialog = Some(Dialog::Properties(Box::new(properties::Properties::new(
                     vec![path],

@@ -54,6 +54,7 @@ Calypso ne nécessite pas Qt, KDE Frameworks ou le bureau Plasma. Les utilitaire
 - Dans **Lister**, choisir un volet, deux volets côte à côte ou superposés, et un arbre partagé ou un arbre par volet. Dans une fenêtre étroite, la disposition s’adapte à la place disponible.
 - Dans **Outils → Lier la navigation**, définir les deux dossiers actuels comme racines. Entrer dans un sous-dossier ouvre son équivalent dans l’autre volet s’il existe. Sortir de la racine désactive le lien.
 - Cliquer sur le triangle d’un dossier en vue Détails pour déplier son contenu. Un double-clic ouvre le dossier. Un clic du milieu ouvre un dossier dans un nouvel onglet. Le clic droit sur un onglet permet de le verrouiller, de le dupliquer ou de fermer les autres.
+- Un double-clic ou **Entrée** lance un programme Linux, une AppImage ou un script commençant par `#!` si le fichier est exécutable. Le programme démarre dans son dossier. Les lanceurs `.desktop` exécutables passent par `gio launch`. Pour choisir une autre application, utiliser le clic droit → **Ouvrir**.
 - Cliquer sur un en-tête pour trier. Le clic droit permet de masquer des colonnes et d’enregistrer la présentation de ce dossier. Le menu **Dossier** donne aussi accès aux deux vues à plat et au mode cases à cocher.
 - Le menu **Favoris** sert à ajouter, retirer et réordonner les dossiers. **Paramètres → Dispositions enregistrées** conserve les deux groupes d’onglets, les vues, le tri et la disposition sous un nom.
 - **Paramètres → Commandes et raccourcis** donne plusieurs combinaisons à une commande ou à un script. Cliquer sur **+** puis taper la combinaison. Un clic sur une combinaison permet de la désactiver, de la retirer ou de la prolonger en suite de touches. Les conflits sont listés en haut. Les boutons des barres se règlent avec **Ctrl+F9**.
@@ -99,6 +100,8 @@ Les applications sont recherchées dans les dossiers XDG `applications`. Les fic
 Privilégier SFTP. Pour un nouvel hôte, Calypso montre l’empreinte et attend un accord explicite. Un agent SSH peut fournir la clé de l’utilisateur. FTP envoie les identifiants et les données en clair. Laisser le nom d’utilisateur vide pour un accès FTP anonyme.
 
 La connexion passe par [GIO](https://man.archlinux.org/man/gio.1.en) et GVFS. Le point de montage sous `$XDG_RUNTIME_DIR/gvfs` s’ouvre dans le volet source. Les opérations dépendent des droits et des capacités du serveur. **Actualiser** relit la liste des volumes. **Monter** accepte un chemin de périphérique comme `/dev/sdb1`. Les boutons de démontage et d’éjection demandent l’opération au bureau sans la forcer.
+
+Les partages NFS montés par Linux, y compris à la demande avec `autofs`, restent dans **Volumes**. Si la lecture du dossier ne progresse plus pendant cinq secondes, le volet signale que le partage ne répond pas. On peut continuer à naviguer ou réessayer avec **Ctrl+R** une fois le réseau disponible.
 
 ## Propriétés
 
@@ -207,6 +210,6 @@ Sélectionner des éléments puis appuyer sur **Ctrl+M** ou sur **F2** avec plus
 
 `make check-network` lance les essais FTP et SFTP sur la boucle locale avec deux sessions D-Bus privées, des ports temporaires et des données de démonstration. Il nécessite Python, pyftpdlib, Paramiko, OpenSSH, D-Bus et GVFS avec FUSE. Les répertoires d’essai restent sous `target/essais`.
 
-L’affichage progressif commence après 256 résultats ou environ 250 ms de lecture. Les doublons sont affichés après comparaison des empreintes. Inotify suit les dossiers visibles, les sous-dossiers dépliés et jusqu’à 4 096 sous-dossiers par recherche ou vue à plat. Un changement ordinaire actualise les entrées concernées. En cas de débordement, une nouvelle analyse peut être nécessaire. Pour les montages GVFS, les doublons et les dossiers hors surveillance, utiliser **Ctrl+R**.
+L’affichage progressif commence après 256 résultats ou environ 250 ms de lecture. Les doublons sont affichés après comparaison des empreintes. Inotify suit les dossiers visibles, les sous-dossiers dépliés et jusqu’à 4 096 sous-dossiers par recherche ou vue à plat. Un changement ordinaire actualise les entrées concernées. En cas de débordement, une nouvelle analyse peut être nécessaire. Pour les montages réseau ou automatiques, les doublons et les dossiers hors surveillance, utiliser **Ctrl+R**.
 
 Les [limites connues et les travaux en cours](TODO.md) sont suivis séparément.

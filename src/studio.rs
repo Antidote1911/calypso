@@ -303,16 +303,16 @@ impl Studio {
                 ui.label(t("Remplit la colonne"));
                 let personal = &mut app.settings.personal;
                 let mut changed = false;
-                for i in 0..3 {
+                for (i, column) in personal.columns.iter_mut().enumerate() {
                     let name = self.open.clone().unwrap_or_default();
-                    let mut on = !name.is_empty() && personal.columns[i] == name;
+                    let mut on = !name.is_empty() && *column == name;
                     let label = coded::column_title(i);
                     if ui
                         .add_enabled(!name.is_empty(), egui::Checkbox::new(&mut on, t(label)))
                         .on_hover_text(t("Demande une fonction colonne(f). La colonne s’ajoute par un clic droit sur les titres."))
                         .changed()
                     {
-                        personal.columns[i] = if on { name } else { String::new() };
+                        *column = if on { name } else { String::new() };
                         changed = true;
                     }
                 }

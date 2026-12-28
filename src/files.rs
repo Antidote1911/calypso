@@ -105,9 +105,15 @@ impl Entry {
         self.date = date_text(self.modified);
     }
     pub fn read(path: PathBuf) -> Self {
-        let meta = path.symlink_metadata().ok();
+        // Afficher le contenu de /mnt ne doit pas réveiller chaque partage.
+        let mount = crate::linux::remote_root(&path);
+        let meta = if mount {
+            None
+        } else {
+            path.symlink_metadata().ok()
+        };
         let link = meta.as_ref().is_some_and(|m| m.is_symlink());
-        let dir = meta.as_ref().is_some_and(|m| m.is_dir()) || (link && path.is_dir());
+        let dir = mount || meta.as_ref().is_some_and(|m| m.is_dir()) || (link && path.is_dir());
         let name = name(&path);
         let kind = if link {
             "Lien".into()
@@ -203,14 +209,16 @@ pub fn expanded_listing(
     root: &Path,
     hidden: bool,
     expanded: &BTreeSet<PathBuf>,
+    mut progress: impl FnMut() -> io::Result<()>,
 ) -> io::Result<Listing> {
-    let mut list = scan(root, hidden)?;
+    let mut list = scan_progress(root, hidden, |_| progress())?;
     let mut i = 0;
     while i < list.rows.len() {
         let parent = &list.rows[i];
         i += 1;
         if parent.dir && !parent.link && parent.depth < 64 && expanded.contains(&parent.path) {
-            match scan(&parent.path, hidden) {
+            progress()?;
+            match scan_progress(&parent.path, hidden, |_| progress()) {
                 Ok(mut children) => {
                     for child in &mut children.rows {
                         child.depth = parent.depth + 1;
@@ -480,6 +488,12 @@ impl Tab {
             shift: 0.,
             sorted: (0, 0),
         }
+    }
+    pub fn read_failed(&mut self, message: String) {
+        self.busy = false;
+        self.list = Listing::default();
+        self.refilter();
+        self.error = Some(message);
     }
     pub fn visit(&mut self, path: PathBuf) {
         self.rename = None;

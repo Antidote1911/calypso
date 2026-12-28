@@ -108,14 +108,18 @@ impl Calypso {
             return;
         }
         self.remember_formats();
-        self.watcher.next = Some(Instant::now() + Duration::from_millis(300));
+        let now = Instant::now();
+        self.watcher.next = Some(now + Duration::from_millis(300));
+        for tab in self.panes.iter_mut().flat_map(|p| &mut p.tabs) {
+            self.network_reads.expire(tab, now);
+        }
         let mut moves = BTreeMap::<u32, (Option<PathBuf>, Option<PathBuf>)>::new();
         for (i, pane) in self.panes.iter().enumerate() {
             let tab = pane.tab();
             let slot = &mut self.watcher.slots[i];
             if slot.id != tab.generation || slot.dirty {
                 let mut dirs = BTreeSet::new();
-                if !network::is_remote(&tab.path) {
+                if tab.error.is_none() && !network::is_remote(&tab.path) {
                     match tab.scope {
                         Scope::Folder => {
                             dirs.insert(tab.path.clone());
@@ -127,6 +131,8 @@ impl Calypso {
                         }
                         Scope::Duplicates(_) | Scope::Collection(..) => (),
                     }
+                    // Un dossier local peut contenir des montages dépliés.
+                    dirs.retain(|dir| !network::is_remote(dir));
                 }
                 slot.set(tab.generation, dirs);
             }
@@ -225,7 +231,7 @@ fn patch_folder(
         let open = entry.dir && !entry.link && expanded.contains(path);
         list.rows.push(entry);
         if open {
-            let mut sub = expanded_listing(path, hidden, expanded)?;
+            let mut sub = expanded_listing(path, hidden, expanded, || Ok(()))?;
             for e in &mut sub.rows {
                 e.depth += depth + 1;
             }
@@ -323,6 +329,13 @@ impl Slot {
     }
 }
 impl Watcher {
+    #[cfg(test)]
+    pub fn watches(&self, dir: &Path) -> bool {
+        self.slots
+            .iter()
+            .any(|slot| slot.dirs.values().any(|p| p == dir))
+    }
+
     pub fn invalidate(&mut self, id: u64) {
         for slot in &mut self.slots {
             if slot.id == id {

@@ -102,9 +102,50 @@ impl Site {
 pub fn root() -> Option<PathBuf> {
     dirs::runtime_dir().map(|p| p.join("gvfs"))
 }
-pub fn is_remote(path: &Path) -> bool {
+pub fn is_gvfs(path: &Path) -> bool {
     root().is_some_and(|r| path.starts_with(r))
 }
+pub fn is_remote(path: &Path) -> bool {
+    is_gvfs(path) || linux::remote(path)
+}
+
+/// Une lecture NFS peut rester dans le noyau après l'abandon de l'onglet.
+/// Garder son numéro jusqu'au retour du fil pour borner les essais simultanés.
+#[derive(Default)]
+pub struct Reads(BTreeMap<u64, (PathBuf, Instant)>);
+
+impl Reads {
+    pub fn start(&mut self, tab: &mut Tab) -> bool {
+        if self.0.values().filter(|(p, _)| *p == tab.path).count() >= 2 {
+            tab.read_failed(t("Deux lectures de ce dossier sont déjà en attente.").into());
+            return false;
+        }
+        self.0
+            .insert(tab.generation, (tab.path.clone(), Instant::now()));
+        true
+    }
+
+    pub fn progress(&mut self, id: u64) {
+        if let Some((_, last)) = self.0.get_mut(&id) {
+            *last = Instant::now();
+        }
+    }
+
+    pub fn finish(&mut self, id: u64) {
+        self.0.remove(&id);
+    }
+
+    pub fn expire(&self, tab: &mut Tab, now: Instant) {
+        if tab.busy
+            && let Some((_, last)) = self.0.get(&tab.generation)
+            && now.duration_since(*last) >= Duration::from_secs(5)
+        {
+            tab.cancel = search::Cancel::default();
+            tab.read_failed(t("Le partage ne répond pas. Ctrl+R pour réessayer.").into());
+        }
+    }
+}
+
 fn gio(args: &[&str]) -> io::Result<String> {
     talk(args, &Answers::default())
 }
@@ -284,7 +325,7 @@ fn mount(uri: &str, answers: &Answers, anonymous: bool) -> io::Result<PathBuf> {
     info.lines()
         .find_map(|s| s.strip_prefix("local path: "))
         .map(PathBuf::from)
-        .filter(|p| is_remote(p) && p.is_dir())
+        .filter(|p| is_gvfs(p) && p.is_dir())
         .ok_or_else(|| {
             io::Error::other("Montage indisponible. Vérifiez gvfsd-fuse et le dossier distant.")
         })
@@ -692,6 +733,21 @@ impl Network {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn pending_reads_are_bounded_until_the_worker_returns() {
+        let mut reads = Reads::default();
+        let mut tab = Tab::new("/mnt/partage".into());
+        tab.generation = 1;
+        assert!(reads.start(&mut tab));
+        tab.generation = 2;
+        assert!(reads.start(&mut tab));
+        tab.generation = 3;
+        assert!(!reads.start(&mut tab));
+        assert!(!tab.busy && tab.error.is_some());
+        reads.finish(1);
+        assert!(reads.start(&mut tab));
+    }
+
     #[test]
     fn no_credentials_in_uri() {
         let mut site = Site {

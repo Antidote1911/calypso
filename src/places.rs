@@ -342,7 +342,7 @@ impl Calypso {
                 }
                 Root::Volumes => {
                     for path in &self.mounts {
-                        if !network::is_remote(path) || !self.shows(Root::Network) {
+                        if !network::is_gvfs(path) || !self.shows(Root::Network) {
                             let path = Some(path.clone());
                             let label = name(path.as_ref().unwrap());
                             rows.push(Row::new(0, Icon::Drive, label, path));
@@ -351,7 +351,7 @@ impl Calypso {
                 }
                 Root::Network => {
                     if section(Icon::Drive, false) {
-                        for path in self.mounts.iter().filter(|m| network::is_remote(m)) {
+                        for path in self.mounts.iter().filter(|m| network::is_gvfs(m)) {
                             let label = name(path);
                             rows.push(Row::new(1, Icon::Drive, label, Some(path.clone())));
                         }

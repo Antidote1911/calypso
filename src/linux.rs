@@ -178,37 +178,71 @@ fn marked_files() -> Option<(Vec<PathBuf>, bool)> {
         .collect();
     (!paths.is_empty()).then_some((paths, cut))
 }
-pub fn mounts() -> Vec<PathBuf> {
-    let Ok(data) = std::fs::read_to_string("/proc/self/mountinfo") else {
-        return vec![];
-    };
-    data.lines()
-        .filter_map(|line| {
-            let raw = line.split_ascii_whitespace().nth(4)?;
+/// Ne jamais sonder le chemin pour reconnaître un montage : même stat ou
+/// inotify_add_watch peut déclencher l'automontage d'un serveur absent.
+#[derive(Default)]
+struct MountInfo {
+    volumes: BTreeSet<PathBuf>,
+    remote: BTreeSet<PathBuf>,
+}
+impl MountInfo {
+    fn parse(data: &str) -> Self {
+        let mut info = Self::default();
+        for line in data.lines() {
+            let Some((fields, fs)) = line.split_once(" - ") else {
+                continue;
+            };
+            let Some(raw) = fields.split_ascii_whitespace().nth(4) else {
+                continue;
+            };
             let path = PathBuf::from(
                 raw.replace("\\040", " ")
                     .replace("\\011", "\t")
+                    .replace("\\012", "\n")
                     .replace("\\134", "\\"),
             );
-            (path.starts_with("/run/media")
+            let kind = fs.split_ascii_whitespace().next().unwrap_or_default();
+            let network = matches!(kind, "nfs" | "nfs4" | "cifs" | "smb3" | "fuse.sshfs");
+            if network
+                || path.starts_with("/run/media")
                 || path.starts_with("/media")
                 || path.starts_with("/mnt")
-                || line.contains(" - nfs")
-                || line.contains(" - cifs ")
-                || line.contains(" - fuse.sshfs "))
-            .then_some(path)
-        })
-        .chain(
-            crate::network::root()
-                .and_then(|r| std::fs::read_dir(r).ok())
-                .into_iter()
-                .flatten()
-                .flatten()
-                .map(|d| d.path()),
-        )
-        .collect::<BTreeSet<_>>()
-        .into_iter()
-        .collect()
+            {
+                info.volumes.insert(path.clone());
+            }
+            // Avant le premier accès, systemd ne montre que la ligne autofs.
+            if network || kind == "autofs" {
+                info.remote.insert(path);
+            }
+        }
+        info
+    }
+    fn remote(&self, path: &Path) -> bool {
+        path.ancestors().any(|dir| self.remote.contains(dir))
+    }
+}
+
+static MOUNTS: std::sync::LazyLock<std::sync::RwLock<MountInfo>> =
+    std::sync::LazyLock::new(Default::default);
+
+pub fn remote(path: &Path) -> bool {
+    MOUNTS.read().unwrap().remote(path)
+}
+
+pub fn remote_root(path: &Path) -> bool {
+    MOUNTS.read().unwrap().remote.contains(path)
+}
+
+pub fn mounts() -> Vec<PathBuf> {
+    if let Ok(data) = std::fs::read("/proc/self/mountinfo") {
+        let info = MountInfo::parse(&String::from_utf8_lossy(&data));
+        *MOUNTS.write().unwrap() = info;
+    }
+    let mut volumes = MOUNTS.read().unwrap().volumes.clone();
+    if let Some(entries) = crate::network::root().and_then(|r| std::fs::read_dir(r).ok()) {
+        volumes.extend(entries.flatten().map(|d| d.path()));
+    }
+    volumes.into_iter().collect()
 }
 pub struct Bin {
     pub items: Vec<trash::TrashItem>,
@@ -358,5 +392,82 @@ mod uri_tests {
         }
         assert_eq!(from_uri("file://hote/x"), Some("/x".into()));
         assert_eq!(from_uri("http://a/b"), None);
+    }
+}
+
+#[cfg(test)]
+mod mount_tests {
+    use super::*;
+
+    #[test]
+    fn a_stalled_mount_is_not_watched_and_late_results_are_discarded() {
+        // Isoler la table de montages simulée et les préférences du bureau.
+        let Some(home) = std::env::var_os("CALYPSO_MOUNT_HOME") else {
+            let root = tempfile::tempdir().unwrap();
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .arg("--exact")
+                .arg("linux::mount_tests::a_stalled_mount_is_not_watched_and_late_results_are_discarded")
+                .env("CALYPSO_MOUNT_HOME", root.path())
+                .env("HOME", root.path())
+                .env("XDG_CONFIG_HOME", root.path())
+                .env("XDG_RUNTIME_DIR", root.path())
+                .status().unwrap();
+            assert!(status.success());
+            return;
+        };
+        let root = PathBuf::from(home);
+        let share = root.join("partage");
+        let sub = share.join("docs");
+        std::fs::create_dir_all(&sub).unwrap();
+        let mut app = Calypso::new(&Context::default(), Default::default());
+        MOUNTS.write().unwrap().remote.insert(share.clone());
+        let entry = Entry::read(share.clone());
+        assert!(entry.dir && entry.mode.is_empty());
+        app.action(0, Action::Go(sub.clone()));
+        app.watch();
+        assert!(!app.watcher.watches(&sub));
+
+        // Retenir les réponses dans la file et simuler cinq secondes sans progrès.
+        let tab = app.panes[0].tab_mut();
+        let stop = tab.cancel.0.clone();
+        let id = tab.generation;
+        app.network_reads
+            .expire(tab, Instant::now() + Duration::from_secs(6));
+        assert!(search::check(&stop).is_err());
+        assert!(!tab.busy && tab.error.is_some());
+        app.tx
+            .send(Event::Read(id, Ok(Listing::default())))
+            .unwrap();
+        app.receive();
+        assert!(app.panes[0].tab().error.is_some());
+        app.action(0, Action::Back);
+        assert_eq!(app.panes[0].tab().path, root);
+        assert!(app.panes[0].tab().error.is_none());
+    }
+
+    #[test]
+    fn recognizes_network_mounts_before_and_after_automount() {
+        let info = MountInfo::parse(
+            r"1 0 0:1 / / rw - ext4 /dev/root rw
+2 1 0:2 / /mnt/partage rw shared:3 - autofs systemd-1 rw
+3 1 0:3 / /srv/nas\040photos rw - nfs4 hote:/photos rw
+4 1 0:4 / /mnt/usb rw - ext4 /dev/sdb1 rw
+5 1 0:5 / /mnt/monte rw - autofs systemd-1 rw
+6 5 0:6 / /mnt/monte rw - nfs hote:/data rw
+7 1 0:7 / /proc/sys/fs/binfmt_misc rw - autofs systemd-1 rw",
+        );
+        for path in [
+            "/mnt/partage",
+            "/mnt/partage/a/b",
+            "/srv/nas photos/a",
+            "/mnt/monte",
+        ] {
+            assert!(info.remote(Path::new(path)), "{path}");
+        }
+        for path in ["/mnt", "/mnt/partage-local", "/mnt/usb", "/srv/nas"] {
+            assert!(!info.remote(Path::new(path)), "{path}");
+        }
+        assert_eq!(info.volumes.len(), 4);
+        assert!(info.volumes.contains(Path::new("/mnt/usb")));
     }
 }

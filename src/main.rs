@@ -230,6 +230,7 @@ impl Pane {
 enum Event {
     Bin(Result<Vec<trash::TrashItem>, String>),
     Chunk(u64, Vec<Entry>),
+    Reading(u64),
     Patch(u64, BTreeSet<PathBuf>, Result<Listing, String>),
     Read(u64, Result<Listing, String>),
     Tree(u64, PathBuf, Result<Vec<PathBuf>, String>),
@@ -502,6 +503,7 @@ struct Calypso {
     server: Option<instances::Server>,
     switcher: Option<tabs::Switcher>,
     watcher: session::Watcher,
+    network_reads: network::Reads,
     closed: Vec<PathBuf>,
     queue: Queue,
     utility: Utility,
@@ -546,17 +548,19 @@ impl Calypso {
             !launch.new && instances::folder().is_none_or(|d| instances::others(&d).is_empty());
         let restore_session = first && launch.paths.is_empty();
         let layout = launch.layout.as_deref().and_then(instances::take_layout);
+        let mounts = linux::mounts();
         // Un fichier donné en argument ouvre son dossier.
-        let asked = launch.paths.first().filter(|p| p.is_file()).cloned();
+        let is_file = |p: &Path| !linux::remote_root(p) && p.is_file();
+        let asked = launch.paths.first().filter(|p| is_file(p)).cloned();
         let solo = launch.viewer;
         let mut args = launch.paths.into_iter().map(|p| match p.parent() {
-            Some(parent) if p.is_file() => parent.to_owned(),
+            Some(parent) if is_file(&p) => parent.to_owned(),
             _ => p,
         });
         let left = args.next().unwrap_or_else(|| home.clone());
         let right = args.next().unwrap_or_else(|| {
             dirs::document_dir()
-                .filter(|d| d.is_dir())
+                .filter(|d| network::is_remote(d) || d.is_dir())
                 .unwrap_or_else(|| PathBuf::from("/"))
         });
         let mut favorites = vec![];
@@ -571,7 +575,10 @@ impl Calypso {
         .into_iter()
         .flatten()
         {
-            if p != home && p.is_dir() && !places::contains(&favorites, &p) {
+            if p != home
+                && (network::is_remote(&p) || p.is_dir())
+                && !places::contains(&favorites, &p)
+            {
                 favorites.push(places::Fav::Path(p))
             }
         }
@@ -653,12 +660,13 @@ impl Calypso {
             server: None,
             switcher: None,
             watcher: Default::default(),
+            network_reads: Default::default(),
             closed: vec![],
             queue: Queue::default(),
             utility: Utility::default(),
             meta: Default::default(),
             clipboard: Default::default(),
-            mounts: linux::mounts(),
+            mounts,
             linked: None,
             sequence: None,
             zoom: 0.,
@@ -747,15 +755,29 @@ impl Calypso {
             tab.total = 0;
         }
         let path = tab.path.clone();
+        let remote = scope == Scope::Folder
+            && (linux::remote(&path) || expanded.iter().any(|d| linux::remote(d)));
+        if remote && !self.network_reads.start(tab) {
+            return;
+        }
         let hidden = self.hidden;
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         self.spawn(move || {
             let mut last = Instant::now();
+            let mut activity = last;
+            let mut progress = || {
+                search::check(&stop)?;
+                if remote && activity.elapsed() >= Duration::from_secs(1) {
+                    let _ = tx.send(Event::Reading(id));
+                    activity = Instant::now();
+                }
+                Ok(())
+            };
             let mut sent = 0;
             let mut step = 256;
             let report = |rows: &[Entry]| {
-                search::check(&stop)?;
+                progress()?;
                 if !preserve
                     && rows.len() > sent
                     && (rows.len() - sent >= step || last.elapsed() >= Duration::from_millis(250))
@@ -771,7 +793,7 @@ impl Calypso {
             Event::Read(
                 id,
                 if scope == Scope::Folder && !expanded.is_empty() {
-                    expanded_listing(&path, hidden, &expanded)
+                    expanded_listing(&path, hidden, &expanded, progress)
                 } else {
                     search::read_with(&path, &scope, hidden, &stop, None, report)
                 }
@@ -869,6 +891,7 @@ impl Calypso {
                         }
                     }
                 }
+                Event::Reading(id) => self.network_reads.progress(id),
                 Event::Chunk(id, mut rows) => {
                     if let Some(t) = self
                         .panes
@@ -920,44 +943,44 @@ impl Calypso {
                     }
                 }
                 Event::Read(id, result) => {
+                    self.network_reads.finish(id);
                     self.watcher.invalidate(id);
-                    if let Some(tab) = self
+                    let Some(tab) = self
                         .panes
                         .iter_mut()
                         .flat_map(|p| &mut p.tabs)
-                        .find(|t| t.generation == id)
-                    {
-                        tab.busy = false;
-                        match result {
-                            Ok(mut list) => {
-                                for entry in &mut list.rows {
-                                    labels::dress(&self.settings.marks, entry);
-                                }
-                                tab.list = list;
-                                tab.sort_rows()
+                        .find(|t| t.generation == id && t.busy)
+                    else {
+                        continue;
+                    };
+                    tab.busy = false;
+                    match result {
+                        Ok(mut list) => {
+                            for entry in &mut list.rows {
+                                labels::dress(&self.settings.marks, entry);
                             }
-                            Err(e) => {
-                                // Catalogue chiffré : demander le mot de passe.
-                                if self.dialog.is_none()
-                                    && let Some((archive, _)) = vault::split(&tab.path)
-                                    && matches!(
-                                        archives::suffix(&archive),
-                                        Some(".7z" | ".rar" | ".7z.001")
-                                    )
-                                {
-                                    let base = vault::outside(&archive);
-                                    let window = packed::Browser::new(archive, base, &self.ctx);
-                                    self.dialog = Some(Dialog::Browse(Box::new(window)));
-                                }
-                                tab.list = Listing::default();
-                                tab.refilter();
-                                tab.error = Some(e);
+                            tab.list = list;
+                            tab.sort_rows()
+                        }
+                        Err(e) => {
+                            // Catalogue chiffré : demander le mot de passe.
+                            if self.dialog.is_none()
+                                && let Some((archive, _)) = vault::split(&tab.path)
+                                && matches!(
+                                    archives::suffix(&archive),
+                                    Some(".7z" | ".rar" | ".7z.001")
+                                )
+                            {
+                                let base = vault::outside(&archive);
+                                let window = packed::Browser::new(archive, base, &self.ctx);
+                                self.dialog = Some(Dialog::Browse(Box::new(window)));
                             }
+                            tab.read_failed(e);
                         }
                     }
                     self.judge_content(id);
                     let lost = self.panes.iter().map(|p| p.tab());
-                    let lost = lost.filter(|t| t.error.is_some() && network::is_remote(&t.path));
+                    let lost = lost.filter(|t| t.error.is_some() && network::is_gvfs(&t.path));
                     if let Some(path) = lost.map(|t| t.path.clone()).next() {
                         self.relink(&path);
                     }
@@ -1199,17 +1222,14 @@ impl Calypso {
             });
         }
     }
-    fn external(&self, program: &'static str, arg: Option<PathBuf>, dir: PathBuf) {
+    /// La préparation peut lire un partage réseau ou extraire un fichier.
+    fn external(&self, prepare: impl FnOnce() -> std::process::Command + Send + 'static) {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         std::thread::spawn(move || {
-            let mut cmd = std::process::Command::new(program);
-            cmd.current_dir(vault::outside(&dir));
-            if let Some(file) = arg {
-                // Dans une archive, une copie en lecture seule est ouverte.
-                cmd.arg(vault::fetch(&file).unwrap_or(file));
-            }
-            let msg = match cmd.status() {
+            let mut cmd = prepare();
+            let program = cmd.get_program().to_string_lossy().into_owned();
+            let msg = match cmd.stdin(std::process::Stdio::null()).status() {
                 Ok(status) if status.success() => return,
                 Ok(status) => format!("{program} — {status}"),
                 Err(e) => format!("{program} — {e}"),
@@ -1357,10 +1377,10 @@ impl Calypso {
                 }
             }
             OpenPicked => {
-                let folders: Vec<_> = selected(pane.tab())
-                    .into_iter()
-                    .filter(|f| f.is_dir())
+                let folders: Vec<_> = selected_entries(pane.tab())
+                    .filter(|e| e.dir)
                     .take(20)
+                    .map(|e| e.path.clone())
                     .collect();
                 if folders.is_empty() {
                     self.notify("Sélectionnez un dossier");
@@ -1512,7 +1532,7 @@ impl Calypso {
             OpenDefault => {
                 if let Some(e) = pane.tab().first() {
                     let target = e.path.clone();
-                    self.external("xdg-open", Some(target), path);
+                    self.program("xdg-open", vec![target.into()], path);
                 }
             }
             Open => {
@@ -1523,14 +1543,13 @@ impl Calypso {
                 let pane = &mut self.panes[p];
                 if let Some(e) = pane.tab().first() {
                     let target = e.path.clone();
-                    let archive = archives::suffix(&target).is_some() && !vault::inside(&target);
-                    if e.dir || archive {
+                    if e.dir || archives::suffix(&target).is_some() && !vault::inside(&target) {
                         self.action(p, Go(target))
                     } else if self.settings.general.viewer && is_image(&target) {
                         self.active = p;
                         self.open_viewer(self.settings.general.viewer_full);
                     } else {
-                        self.external("xdg-open", Some(target), path)
+                        self.external(move || opener::command(&target, &path))
                     }
                 }
             }
@@ -1831,7 +1850,7 @@ impl Calypso {
                     .display()
                     .to_string(),
             ),
-            Terminal => self.external("xdg-terminal-exec", None, path),
+            Terminal => self.program("xdg-terminal-exec", vec![], path),
             Layout(mode) => {
                 self.mode = mode;
                 if mode == LayoutMode::Single {
@@ -2077,7 +2096,7 @@ impl Calypso {
             return;
         };
         let target = roots[1 - p].join(relative);
-        if !self.panes[1 - p].tab().locked && target.is_dir() {
+        if !self.panes[1 - p].tab().locked && (network::is_remote(&target) || target.is_dir()) {
             self.panes[1 - p].tab_mut().visit(target);
             self.use_folder_format(1 - p);
             self.reload(1 - p);
@@ -2543,15 +2562,15 @@ impl eframe::App for Calypso {
 mod tests;
 
 fn selected(t: &Tab) -> Vec<PathBuf> {
-    t.filtered
-        .iter()
-        .map(|&i| &t.list.rows[i].path)
-        .filter(|p| {
-            t.selection.paths.contains(*p)
-                && !p.ancestors().skip(1).any(|a| t.selection.paths.contains(a))
-        })
-        .cloned()
-        .collect()
+    selected_entries(t).map(|e| e.path.clone()).collect()
+}
+
+fn selected_entries(t: &Tab) -> impl Iterator<Item = &Entry> {
+    t.filtered.iter().map(|&i| &t.list.rows[i]).filter(|e| {
+        let p = &e.path;
+        t.selection.paths.contains(p)
+            && !p.ancestors().skip(1).any(|a| t.selection.paths.contains(a))
+    })
 }
 
 #[cfg(test)]
