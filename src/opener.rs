@@ -8,31 +8,51 @@ use std::io::Read;
 use std::process::Command;
 use std::sync::{Arc, LazyLock, Mutex};
 
+/// Les scripts shell nommés sont des documents, même avec le droit d'exécution.
+fn shell_script(file: &Path) -> bool {
+    file.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("sh"))
+}
+
+fn executable(file: &Path, folder: &Path) -> Option<Command> {
+    // Ne jamais exécuter une copie extraite d’une archive.
+    if !file.is_absolute()
+        || !file.is_file()
+        || rustix::fs::access(file, rustix::fs::Access::EXEC_OK).is_err()
+    {
+        return None;
+    }
+    let dir = file.parent().unwrap_or(folder);
+    if file.extension().is_some_and(|ext| ext == "desktop") {
+        let mut cmd = Command::new("gio");
+        cmd.arg("launch").arg(file).current_dir(dir);
+        return Some(cmd);
+    }
+    // Certains volumes donnent le droit d’exécution à tous les documents.
+    let mut header = [0; 4];
+    std::fs::File::open(file)
+        .ok()?
+        .read_exact(&mut header)
+        .ok()?;
+    if header == *b"\x7fELF" || header.starts_with(b"#!") {
+        let mut cmd = Command::new(file);
+        cmd.current_dir(dir);
+        return Some(cmd);
+    }
+    None
+}
+
+pub fn run(file: &Path, folder: &Path) -> std::io::Result<Command> {
+    executable(file, folder)
+        .ok_or_else(|| std::io::Error::other("Fichier non exécutable ou interpréteur manquant"))
+}
+
 /// Double-clic ou Entrée, après les règles par type et la visionneuse.
 pub fn command(file: &Path, folder: &Path) -> Command {
-    // Tester le chemin d'origine : ne jamais exécuter une copie extraite d'une archive.
-    if file.is_absolute()
-        && file.is_file()
-        && rustix::fs::access(file, rustix::fs::Access::EXEC_OK).is_ok()
+    if !shell_script(file)
+        && let Some(cmd) = executable(file, folder)
     {
-        let dir = file.parent().unwrap_or(folder);
-        if file.extension().is_some_and(|ext| ext == "desktop") {
-            let mut cmd = Command::new("gio");
-            cmd.arg("launch").arg(file).current_dir(dir);
-            return cmd;
-        }
-        // Certains volumes donnent le droit d'exécution à tous les documents.
-        // Reconnaître les binaires Linux (dont AppImage) et les scripts avec interpréteur.
-        let mut header = [0; 4];
-        if std::fs::File::open(file)
-            .and_then(|mut f| f.read_exact(&mut header))
-            .is_ok()
-            && (header == *b"\x7fELF" || header.starts_with(b"#!"))
-        {
-            let mut cmd = Command::new(file);
-            cmd.current_dir(dir);
-            return cmd;
-        }
+        return cmd;
     }
     let mut cmd = Command::new("xdg-open");
     cmd.arg(vault::fetch(file).unwrap_or_else(|_| file.to_owned()))
@@ -78,6 +98,11 @@ fn kind(path: &Path, dir: bool) -> String {
         .of(&name, &name.to_lowercase())
         .map_or_else(|| path.to_string_lossy().into_owned(), str::to_owned)
 }
+/// Pas d’accès au fichier sur le fil de l’interface.
+pub fn prefers_desktop(path: &Path, types: &BTreeSet<String>) -> bool {
+    !types.is_empty() && types.contains(&kind(path, false))
+}
+
 /// Ne garde que ce qui ouvre tous les types choisis.
 fn common(all: &[Arc<Choices>]) -> Choices {
     let Some((first, rest)) = all.split_first() else {
@@ -115,7 +140,7 @@ pub fn find(ctx: &Context, picked: &[(PathBuf, bool)]) -> Option<Choices> {
                     default: apps.first().is_some_and(|a| a.id() == default),
                     apps: apps
                         .into_iter()
-                        .filter(|a| a.fits || a.id() == default)
+                        .filter(|a| a.fits)
                         .map(|a| App {
                             name: a.name,
                             path: a.path,
@@ -138,6 +163,7 @@ pub fn find(ctx: &Context, picked: &[(PathBuf, bool)]) -> Option<Choices> {
 /// Ce que le double-clic fait déjà, pour l'indiquer dans le menu.
 pub struct Usual<'a> {
     pub viewer: bool,
+    pub executable: bool,
     pub key: &'a str,
 }
 pub fn rows(ui: &mut Ui, picked: &[(PathBuf, bool)], usual: &Usual) -> Option<Action> {
@@ -172,6 +198,10 @@ pub fn rows(ui: &mut Ui, picked: &[(PathBuf, bool)], usual: &Usual) -> Option<Ac
     } else {
         let pic = menus::Pic::command("open-default");
         put(ui, pic, "Application par défaut", "", Action::OpenEach);
+    }
+    if usual.executable && one.is_some_and(|(_, dir)| !dir) {
+        let pic = menus::Pic::Drawn(widgets::Icon::Play);
+        put(ui, pic, t("Exécuter"), "", Action::RunFile);
     }
     if !picked.is_empty() && all(photo::viewable) {
         let key = if usual.viewer && all(is_image) {
@@ -241,6 +271,25 @@ mod tests {
         let binary = dir.path().join("Calypso.AppImage");
         symlink(std::env::current_exe().unwrap(), &binary).unwrap();
         assert_eq!(command(&binary, dir.path()).get_program(), binary);
+    }
+
+    #[test]
+    fn shell_scripts_open_in_the_desktop_editor_unless_execution_is_explicit() {
+        let dir = tempfile::tempdir().unwrap();
+        for ext in ["sh", "SH"] {
+            let file = dir.path().join(format!("script d'essai $1.{ext}"));
+            fs::write(&file, "#!/bin/sh\nexit 0\n").unwrap();
+            fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
+            let open = command(&file, dir.path());
+            assert_eq!(open.get_program(), "xdg-open");
+            assert_eq!(open.get_args().collect::<Vec<_>>(), [file.as_os_str()]);
+            let exec = run(&file, Path::new("/")).unwrap();
+            assert_eq!(exec.get_program(), file);
+            assert_eq!(exec.get_current_dir(), Some(dir.path()));
+            fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+            assert!(run(&file, dir.path()).is_err());
+            assert_eq!(command(&file, dir.path()).get_program(), "xdg-open");
+        }
     }
 
     #[test]

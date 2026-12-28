@@ -67,7 +67,8 @@ Sur Packarch, si le paquet est installé et que `sudo calypso` fonctionne dans l
 - Dans **Lister**, choisir un volet, deux volets côte à côte ou superposés, et un arbre partagé ou un arbre par volet. Dans une fenêtre étroite, la disposition s’adapte à la place disponible.
 - Dans **Outils → Lier la navigation**, définir les deux dossiers actuels comme racines. Entrer dans un sous-dossier ouvre son équivalent dans l’autre volet s’il existe. Sortir de la racine désactive le lien.
 - Cliquer sur le triangle d’un dossier en vue Détails pour déplier son contenu. Un double-clic ouvre le dossier. Un clic du milieu ouvre un dossier dans un nouvel onglet. Le clic droit sur un onglet permet de le verrouiller, de le dupliquer ou de fermer les autres.
-- Un double-clic ou **Entrée** lance un programme Linux, une AppImage ou un script commençant par `#!` si le fichier est exécutable. Le programme démarre dans son dossier. Les lanceurs `.desktop` exécutables passent par `gio launch`. Pour choisir une autre application, utiliser le clic droit → **Ouvrir**.
+- Un double-clic ou **Entrée** ouvre un fichier `.sh` avec l’application par défaut du bureau, même quand il est exécutable. Pour lancer le script, utiliser le clic droit → **Ouvrir → Exécuter**. Il doit avoir le droit d’exécution et indiquer son interpréteur avec `#!`.
+- Les programmes Linux, les AppImages et les autres scripts exécutables avec interpréteur se lancent dans leur dossier. Les lanceurs `.desktop` exécutables passent par `gio launch`. Le clic droit → **Ouvrir** permet de choisir une autre application pour cette fois.
 - Cliquer sur un en-tête pour trier. Le clic droit permet de masquer des colonnes et d’enregistrer la présentation de ce dossier. Le menu **Dossier** donne aussi accès aux deux vues à plat et au mode cases à cocher.
 - Le menu **Favoris** sert à ajouter, retirer et réordonner les dossiers. **Paramètres → Dispositions enregistrées** conserve les deux groupes d’onglets, les vues, le tri et la disposition sous un nom.
 - **Paramètres → Commandes et raccourcis** donne plusieurs combinaisons à une commande ou à un script. Cliquer sur **+** puis taper la combinaison. Un clic sur une combinaison permet de la désactiver, de la retirer ou de la prolonger en suite de touches. Les conflits sont listés en haut. Les boutons des barres se règlent avec **Ctrl+F9**.
@@ -130,6 +131,10 @@ La connexion passe par [GIO](https://man.archlinux.org/man/gio.1.en) et GVFS. Le
 Les partages NFS montés par Linux, y compris à la demande avec `autofs`, restent dans **Volumes**. Si la lecture du dossier ne progresse plus pendant cinq secondes, le volet signale que le partage ne répond pas. On peut continuer à naviguer ou réessayer avec **Ctrl+R** une fois le réseau disponible.
 
 ## Propriétés
+
+Pour changer l’application par défaut, sélectionner un fichier et ouvrir **Alt+Entrée → Général → Ouvrir avec → Modifier…**. Cliquer sur une application l’associe à tous les fichiers de ce type MIME, sans ouvrir le fichier. On peut rechercher son nom ou cocher **Toutes les applications**. Par exemple, choisir **Geany** sur un fichier `.sh` modifie l’association du bureau pour `text/x-shellscript`.
+
+Ce choix s’applique aussi aux images et aux archives que Calypso ouvre habituellement lui-même. **Ouvrir ce type dans Calypso** rétablit l’ouverture intégrée sans changer l’application du bureau. Les actions de double-clic configurées dans **Paramètres → Types de fichiers** restent prioritaires.
 
 **Alt+Entrée** ou **Fichier → Propriétés** ouvre les propriétés de la sélection. Sans sélection, la fenêtre décrit le dossier courant. **Général** indique le chemin, le type, les tailles logique et sur disque, les dates disponibles et, selon le fichier, la cible du lien, les dimensions, le codec et la durée. **Droits d’accès** permet de modifier les permissions d’un fichier ou dossier ordinaire. **Détails** présente notamment le propriétaire, le groupe, l’inode, les attributs étendus et l’espace disponible.
 

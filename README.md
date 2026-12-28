@@ -18,6 +18,8 @@ On Packarch, you can also install **calypso** from the Packarch repository.
 
 When Calypso runs as root, a red banner stays visible above the file panes and the viewer. The window title also includes **[ROOT]**. Programs you open from this window may inherit root privileges.
 
+To change the default application for a file type, select a file and press **Alt+Enter**, then choose **General → Open with → Edit…**. Double-clicking a `.sh` file opens it in your default application. To run an executable script, right-click it and choose **Open → Run**.
+
 ## Copy your first file
 
 Open the destination folder on the right. On the left, select a file such as **Cove.png** in the screenshot. The blue path bar shows which side you’re working in.

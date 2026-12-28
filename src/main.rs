@@ -252,6 +252,7 @@ enum Event {
     Compared(u64, Result<sync::Plan, String>),
     Sizes(u64, Result<BTreeMap<PathBuf, u64>, String>),
     OpenError(String),
+    Association(String, String, Result<(), String>),
     /// Seconde image à comparer.
     Second(PathBuf, Result<egui::ColorImage, String>),
     /// Montage distant refait, ou non.
@@ -341,6 +342,7 @@ enum Dialog {
 enum Action {
     General,
     OpenDefault,
+    RunFile,
     /// Visionneuse intégrée, quel que soit le réglage du double-clic.
     Watch,
     /// Sélection ouverte avec ce fichier `.desktop`.
@@ -1114,6 +1116,18 @@ impl Calypso {
                     }
                 }
                 Event::OpenError(msg) => self.notice("Ouverture impossible", msg),
+                Event::Association(mime, id, result) => {
+                    if let Some(Dialog::Properties(props)) = &mut self.dialog {
+                        props.association_done(&mime, &id, &result);
+                    }
+                    match result {
+                        Ok(()) => {
+                            self.dirty |= self.settings.desktop_open.insert(mime);
+                            self.notify(t("Application par défaut modifiée"));
+                        }
+                        Err(err) => self.notify(err),
+                    }
+                }
                 Event::Preview(path, page, pages, edge, result) => {
                     self.viewer.loading = false;
                     if self.viewer.requested.as_ref() == Some(&path) && page == self.viewer.page {
@@ -1247,11 +1261,21 @@ impl Calypso {
         }
     }
     /// La préparation peut lire un partage réseau ou extraire un fichier.
-    fn external(&self, prepare: impl FnOnce() -> std::process::Command + Send + 'static) {
+    fn external(
+        &self,
+        prepare: impl FnOnce() -> std::io::Result<std::process::Command> + Send + 'static,
+    ) {
         let tx = self.tx.clone();
         let ctx = self.ctx.clone();
         std::thread::spawn(move || {
-            let mut cmd = prepare();
+            let mut cmd = match prepare() {
+                Ok(cmd) => cmd,
+                Err(err) => {
+                    let _ = tx.send(Event::OpenError(err.to_string()));
+                    ctx.request_repaint();
+                    return;
+                }
+            };
             let program = cmd.get_program().to_string_lossy().into_owned();
             let msg = match cmd.stdin(std::process::Stdio::null()).status() {
                 Ok(status) if status.success() => return,
@@ -1553,6 +1577,12 @@ impl Calypso {
             Watch => self.open_viewer(self.settings.general.viewer_full),
             OpenApp(desktop) => self.open_app(p, desktop),
             OpenEach => self.open_each(p),
+            RunFile => {
+                if let Some(e) = pane.tab().first() {
+                    let target = e.path.clone();
+                    self.external(move || opener::run(&target, &path));
+                }
+            }
             OpenDefault => {
                 if let Some(e) = pane.tab().first() {
                     let target = e.path.clone();
@@ -1567,13 +1597,15 @@ impl Calypso {
                 let pane = &mut self.panes[p];
                 if let Some(e) = pane.tab().first() {
                     let target = e.path.clone();
-                    if e.dir || archives::suffix(&target).is_some() && !vault::inside(&target) {
+                    if !e.dir && opener::prefers_desktop(&target, &self.settings.desktop_open) {
+                        self.program("xdg-open", vec![target.into()], path);
+                    } else if e.dir || archives::suffix(&target).is_some() && !vault::inside(&target) {
                         self.action(p, Go(target))
                     } else if self.settings.general.viewer && is_image(&target) {
                         self.active = p;
                         self.open_viewer(self.settings.general.viewer_full);
                     } else {
-                        self.external(move || opener::command(&target, &path))
+                        self.external(move || Ok(opener::command(&target, &path)))
                     }
                 }
             }

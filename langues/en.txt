@@ -54,6 +54,8 @@ Annuler une opération…	Undo an operation…
 Aperçu	Preview
 Aperçu et lecture	Preview and playback
 Aperçu rapide	Quick look
+Application par défaut modifiée	Default application changed
+Application par défaut pour ce type de fichier	Default application for this file type
 Applications installées	Installed applications
 Applications installées…	Installed applications…
 Applications pour ouvrir	Applications to open with
@@ -84,6 +86,7 @@ Aucun élément	No item
 Aucun. Déverrouillez l’appareil et autorisez le transfert de fichiers.	None. Unlock the device and allow file transfer.
 Aucune	None
 Aucune action	No action
+Aucune application par défaut	No default application
 Aucune application trouvée	No application found
 Aucune commande	No command
 Aucune connexion depuis l’ouverture	No connection since startup
@@ -366,6 +369,7 @@ Extraire une archive	Extract an archive
 Extraire une archive…	Extract an archive…
 Extraire vers l’autre volet	Extract to the other pane
 Exécute la fonction dans le volet actif	Runs the function in the active pane
+Exécuter	Run
 Exécution	Execute
 Exécution réservée aux dossiers et aux programmes	Execute only for folders and programs
 F5 relit les thèmes après une installation ou une mise à jour.	F5 reads the themes again after an install or update.
@@ -614,6 +618,7 @@ Ouvrir avec	Open with
 Ouvrir avec le système	Open with the system
 Ouvrir avec…	Open with…
 Ouvrir ce dossier en root	Open this folder as root
+Ouvrir ce type dans Calypso	Open this type in Calypso
 Ouvrir dans le volet	Open in the pane
 Ouvrir dans l’autre volet	Open in the other pane
 Ouvrir dans un nouvel onglet	Open in a new tab
@@ -629,6 +634,7 @@ Ouvrir un terminal	Open a terminal
 Panneau d’outils	Tool panel
 Par exemple « il y a 5 min » ou « hier 14:30 ».	For example “il y a 5 min” or “hier 14:30”.
 Paramètres	Settings
+Parcourir l’archive	Browse archive
 Parcourir une archive	Browse an archive
 Parcourir une archive…	Browse an archive…
 Parent	Parent
@@ -883,6 +889,7 @@ Vider la file	Empty the queue
 Videz d’abord ce menu	Empty this menu first
 Vie privée	Privacy
 Visionneuse dans une fenêtre	Viewer in a window
+Visionneuse de Calypso	Calypso viewer
 Visionneuse plein écran	Full-screen viewer
 Visionneuse qui suit la sélection	Viewer that follows the selection
 Voir dans le dossier	Show in folder

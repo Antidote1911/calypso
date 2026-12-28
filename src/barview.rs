@@ -19,6 +19,7 @@ pub struct Live {
     hidden: bool,
     preview: bool,
     viewer: bool,
+    executable: bool,
     tool: Option<Tool>,
     view: View,
     checks: bool,
@@ -160,9 +161,16 @@ fn row(ui: &mut Ui, item: &Item, live: &Live) -> Option<Action> {
             }
         }
         Kind::Openers => {
-            let key = commands::find("open").map_or(String::new(), |c| live.shortcut(c));
+            let key = if live.picked.len() == 1
+                && opener::prefers_desktop(&live.picked[0].0, &live.settings.desktop_open)
+            {
+                String::new()
+            } else {
+                commands::find("open").map_or(String::new(), |c| live.shortcut(c))
+            };
             let usual = opener::Usual {
                 viewer: live.viewer,
+                executable: live.executable,
                 key: &key,
             };
             return opener::rows(ui, &live.picked, &usual);
@@ -846,6 +854,7 @@ impl Calypso {
         Live {
             settings: Preferences {
                 shortcuts: self.settings.shortcuts.clone(),
+                desktop_open: self.settings.desktop_open.clone(),
                 restore: self.settings.restore,
                 dual_tree: self.settings.dual_tree,
                 ..Default::default()
@@ -863,6 +872,10 @@ impl Calypso {
             hidden: self.hidden,
             preview: self.see_preview,
             viewer: self.settings.general.viewer,
+            executable: tab.selection.paths.len() == 1
+                && tab
+                    .first()
+                    .is_some_and(|e| !e.dir && e.mode.contains(['x', 's', 't'])),
             tool: self.utility.tool,
             view: self.panes[p].view,
             checks: tab.checks,

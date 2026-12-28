@@ -140,11 +140,15 @@ impl PasteAs {
 pub struct OpenWith {
     files: Vec<PathBuf>,
     folder: PathBuf,
-    mime: String,
-    apps: Vec<launchers::DesktopApp>,
-    default: String,
-    search: String,
+    choices: AppList,
     other: String,
+}
+/// Même liste dans « Ouvrir avec » et dans les propriétés du fichier.
+pub struct AppList {
+    pub mime: String,
+    pub default: String,
+    apps: Vec<launchers::DesktopApp>,
+    search: String,
     all: bool,
 }
 pub fn output(program: &str, args: &[&std::ffi::OsStr]) -> Option<String> {
@@ -200,11 +204,7 @@ fn associations(mime: &str) -> (Vec<String>, Vec<String>) {
 }
 /// Applications installées : celle par défaut, celles qui conviennent, les autres.
 pub fn ranked(mime: &str) -> (Vec<launchers::DesktopApp>, String) {
-    let default = output(
-        "xdg-mime",
-        &["query".as_ref(), "default".as_ref(), mime.as_ref()],
-    )
-    .unwrap_or_default();
+    let default = default_app(mime).unwrap_or_default();
     let (added, removed) = associations(mime);
     let mut apps = launchers::applications();
     let media = mime.split('/').next().unwrap_or_default();
@@ -212,54 +212,75 @@ pub fn ranked(mime: &str) -> (Vec<launchers::DesktopApp>, String) {
     let text = media == "text" || mime.ends_with("+xml") || mime.ends_with("json");
     for app in &mut apps {
         let id = app.id();
-        app.fits = !removed.contains(&id)
-            && (added.contains(&id)
-                || app
-                    .mimes
-                    .iter()
-                    .any(|m| m == mime || text && m == "text/plain"));
+        app.fits = id == default
+            || !removed.contains(&id)
+                && (added.contains(&id)
+                    || app
+                        .mimes
+                        .iter()
+                        .any(|m| m == mime || text && m == "text/plain"));
     }
     apps.sort_by_key(|a| (a.id() != default, !a.fits));
     (apps, default)
 }
-impl OpenWith {
-    fn new(files: Vec<PathBuf>, folder: PathBuf) -> Self {
-        let mime = mime_of(&files[0]);
+fn default_app(mime: &str) -> Option<String> {
+    output(
+        "xdg-mime",
+        &["query".as_ref(), "default".as_ref(), mime.as_ref()],
+    )
+}
+
+/// À appeler hors du fil de l’interface. Certains bureaux acceptent la commande
+/// sans modifier l’association effective.
+pub fn set_default(mime: &str, id: &str) -> Result<(), String> {
+    let result = std::process::Command::new("xdg-mime")
+        .args(["default", id, mime])
+        .output()
+        .map_err(|e| format!("xdg-mime · {e}"))?;
+    if !result.status.success() || default_app(mime).as_deref() != Some(id) {
+        let error = String::from_utf8_lossy(&result.stderr);
+        return Err(if error.trim().is_empty() {
+            format!("Le bureau n’a pas enregistré {id} pour {mime}")
+        } else {
+            format!("Association impossible pour {mime} · {}", error.trim())
+        });
+    }
+    opener::forget();
+    Ok(())
+}
+
+impl AppList {
+    pub fn new(mime: String) -> Self {
         let (apps, default) = ranked(&mime);
         Self {
             all: !apps.iter().any(|a| a.fits),
-            files,
-            folder,
             mime,
             apps,
             default,
             search: String::new(),
-            other: String::new(),
         }
     }
-    fn ui(&mut self, ui: &mut Ui, app: &mut Calypso) -> bool {
-        ui.heading(t("Ouvrir avec"));
-        let count = self.files.len();
-        ui.weak(if count == 1 {
-            format!("{} · {}", name(&self.files[0]), self.mime)
-        } else {
-            format!("{count} éléments · {}", self.mime)
-        });
-        let mut close = false;
+
+    pub fn current(&self) -> Option<&launchers::DesktopApp> {
+        self.apps.iter().find(|a| a.id() == self.default)
+    }
+
+    pub fn pick(&mut self, ui: &mut Ui) -> Option<&launchers::DesktopApp> {
         ui.horizontal(|ui| {
             ui.add(
-                TextEdit::singleline(&mut self.search).hint_text(t("Rechercher une application")),
+                TextEdit::singleline(&mut self.search)
+                    .desired_width(200.)
+                    .hint_text(t("Rechercher une application")),
             );
             ui.checkbox(&mut self.all, t("Toutes les applications"));
         });
         let needle = self.search.to_lowercase();
-        let mut launch = None;
-        let mut set = None;
+        let mut picked = None;
         ScrollArea::vertical()
-            .max_height(300.)
-            .auto_shrink([false, true])
+            .max_height(258.)
+            .auto_shrink([false, false])
             .show(ui, |ui| {
-                for (i, a) in self.apps.iter().enumerate() {
+                for a in &self.apps {
                     if !(a.fits || self.all || !needle.is_empty())
                         || !a.name.to_lowercase().contains(&needle)
                     {
@@ -267,21 +288,50 @@ impl OpenWith {
                     }
                     ui.horizontal(|ui| {
                         let (spot, _) = ui.allocate_exact_size(vec2(22., 22.), Sense::hover());
-                        themes::app(ui, spot.center(), 20., &a.icon);
+                        launchers::paint(ui, spot.center(), &a.icon, &a.name, 20.);
                         if ui
-                            .add_sized([270., 24.], Button::new(&a.name).truncate())
+                            .add_sized([248., 24.], Button::new(&a.name).truncate())
+                            .on_hover_text(a.id())
                             .clicked()
                         {
-                            launch = Some(i);
+                            picked = Some(a);
                         }
                         if a.id() == self.default {
                             ui.weak(t("par défaut"));
-                        } else if ui.small_button(t("Choisir par défaut")).clicked() {
-                            set = Some(i);
                         }
                     });
                 }
             });
+        picked
+    }
+}
+
+impl OpenWith {
+    fn new(files: Vec<PathBuf>, folder: PathBuf) -> Self {
+        let choices = AppList::new(mime_of(&files[0]));
+        Self {
+            files,
+            folder,
+            choices,
+            other: String::new(),
+        }
+    }
+    fn ui(&mut self, ui: &mut Ui, app: &mut Calypso) -> bool {
+        ui.heading(t("Ouvrir avec"));
+        let count = self.files.len();
+        let mime = &self.choices.mime;
+        ui.weak(if count == 1 {
+            format!("{} · {mime}", name(&self.files[0]))
+        } else {
+            format!("{count} éléments · {mime}")
+        });
+        let mut close = false;
+        if let Some(chosen) = self.choices.pick(ui) {
+            let mut args = vec!["launch".into(), chosen.path.clone().into_os_string()];
+            args.extend(self.files.iter().map(|f| f.clone().into_os_string()));
+            app.program("gio", args, self.folder.clone());
+            close = true;
+        }
         ui.separator();
         ui.horizontal(|ui| {
             ui.label(t("Autre programme"));
@@ -306,28 +356,6 @@ impl OpenWith {
                 }
             }
         });
-        if let Some(i) = launch {
-            let mut args = vec!["launch".into(), self.apps[i].path.clone().into_os_string()];
-            args.extend(self.files.iter().map(|f| f.clone().into_os_string()));
-            app.program("gio", args, self.folder.clone());
-            close = true;
-        }
-        if let Some(i) = set {
-            let id = self.apps[i].id();
-            let done = std::process::Command::new("xdg-mime")
-                .args(["default", &id, &self.mime])
-                .status()
-                .is_ok_and(|s| s.success());
-            if done {
-                opener::forget();
-                self.default = id;
-            }
-            app.notify(if done {
-                "Application par défaut modifiée"
-            } else {
-                "xdg-mime n’a pas pu enregistrer ce choix"
-            });
-        }
         close |= ui.button(t("Fermer")).clicked();
         close
     }
@@ -818,7 +846,7 @@ impl Calypso {
                     arg
                 });
             }
-            cmd
+            Ok(cmd)
         });
     }
     pub fn window(&mut self, p: usize, kind: Special) {
@@ -1450,6 +1478,41 @@ pub enum Special {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_changes_are_checked_against_the_desktop() {
+        use std::os::unix::fs::PermissionsExt;
+        // Isoler XDG et le faux xdg-mime des autres tests et du vrai bureau.
+        if std::env::var_os("CALYPSO_TEST_MIME").is_none() {
+            let tmp = tempfile::tempdir().unwrap();
+            let tool = tmp.path().join("xdg-mime");
+            std::fs::write(&tool, r#"#!/bin/sh
+case "$1" in
+    default) [ "$2" = ignored.desktop ] || echo "$2 $3" > "$HOME/choice" ;;
+    query) read -r app mime < "$HOME/choice" && [ "$2" = default ] && [ "$3" = "$mime" ] && echo "$app" ;;
+    *) exit 1 ;;
+esac
+"#).unwrap();
+            std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "operations::tests::default_changes_are_checked_against_the_desktop",
+                ])
+                .env("CALYPSO_TEST_MIME", "1")
+                .env("HOME", tmp.path())
+                .env("PATH", tmp.path())
+                .status()
+                .unwrap();
+            assert!(status.success());
+            return;
+        }
+        let mime = "text/x-shellscript";
+        set_default(mime, "geany.desktop").unwrap();
+        assert!(set_default(mime, "ignored.desktop").is_err());
+        assert_eq!(default_app(mime).as_deref(), Some("geany.desktop"));
+    }
+
     fn run(req: Request) -> Result<jobs::Report, String> {
         Job::Files(req).run(&jobs::Progress::default())
     }

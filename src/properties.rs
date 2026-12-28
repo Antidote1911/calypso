@@ -70,26 +70,12 @@ fn account(database: &str, id: u32) -> String {
     id.to_string()
 }
 
-fn kind(meta: &Metadata, path: &Path) -> String {
+fn kind(meta: &Metadata, path: &Path, mime: Option<&str>) -> String {
     let ty = meta.file_type();
-    if ty.is_file() {
-        let mime = Command::new("file")
-            .args(["--brief", "--mime-type", "--"])
-            .arg(path)
-            .output()
-            .ok()
-            .filter(|out| out.status.success())
-            .map(|out| String::from_utf8_lossy(&out.stdout).trim().to_owned());
-        let ext = path
-            .extension()
-            .and_then(|v| v.to_str())
-            .unwrap_or_default()
-            .to_uppercase();
-        return match (ext.as_str(), mime) {
-            ("", Some(t)) => t,
-            ("", None) => "Fichier".into(),
-            (_, Some(t)) => format!("{ext} · {t}"),
-            (_, None) => format!("Fichier {ext}"),
+    if let Some(mime) = mime {
+        return match path.extension().and_then(|v| v.to_str()) {
+            Some(ext) => format!("{} · {mime}", ext.to_uppercase()),
+            None => mime.into(),
         };
     }
     if ty.is_dir() {
@@ -111,6 +97,7 @@ fn kind(meta: &Metadata, path: &Path) -> String {
 struct Info {
     meta: Metadata,
     kind: String,
+    mime: Option<String>,
     link: Option<String>,
     owner: String,
     group: String,
@@ -151,8 +138,10 @@ impl Info {
                 }
             }
         }
+        let mime = meta.is_file().then(|| operations::mime_of(path));
         Ok(Self {
-            kind: kind(&meta, path),
+            kind: kind(&meta, path, mime.as_deref()),
+            mime,
             owner: account("passwd", meta.uid()),
             group: account("group", meta.gid()),
             attrs: xattr::list(path)
@@ -175,6 +164,7 @@ impl Info {
 enum Update {
     Info(std::io::Result<Box<Info>>),
     Size(Totals, bool),
+    Apps(operations::AppList),
 }
 #[derive(PartialEq, Eq)]
 enum Page {
@@ -189,6 +179,10 @@ pub struct Properties {
     location: String,
     page: Page,
     info: Option<Info>,
+    apps: Option<operations::AppList>,
+    choosing: bool,
+    saving: bool,
+    association_error: Option<String>,
     error: Option<String>,
     mode: u32,
     totals: Totals,
@@ -238,17 +232,29 @@ impl Properties {
                     ctx.request_repaint();
                 }
             };
+            let mut mime = None;
             if let [path] = roots.as_slice() {
-                publish(Update::Info(Info::read(path, &stop).map(Box::new)));
+                let info = Info::read(path, &stop);
+                mime = info.as_ref().ok().and_then(|i| i.mime.clone());
+                publish(Update::Info(info.map(Box::new)));
             }
             let totals = measure(&roots, &stop, |t| publish(Update::Size(t, false)));
             publish(Update::Size(totals, true));
+            if let Some(mime) = mime
+                && !stop.load(Relaxed)
+            {
+                publish(Update::Apps(operations::AppList::new(mime)));
+            }
         });
         Self {
             paths,
             location,
             page: Page::General,
             info: None,
+            apps: None,
+            choosing: false,
+            saving: false,
+            association_error: None,
             error: None,
             mode: 0,
             complete: false,
@@ -258,9 +264,76 @@ impl Properties {
         }
     }
 
-    fn general(&self, ui: &mut Ui) {
+    pub fn association_done(&mut self, mime: &str, id: &str, result: &Result<(), String>) {
+        if let Some(apps) = &mut self.apps
+            && apps.mime == mime
+        {
+            self.saving = false;
+            match result {
+                Ok(()) => apps.default = id.into(),
+                Err(err) => self.association_error = Some(err.clone()),
+            }
+        }
+    }
+
+    fn general(&mut self, ui: &mut Ui, app: &mut Calypso) {
         if let Some(info) = &self.info {
             row(ui, "Type", &info.kind);
+            if info.meta.is_file() {
+                ui.horizontal(|ui| {
+                    ui.allocate_ui_with_layout(
+                        vec2(140., 22.),
+                        Layout::left_to_right(Align::Center),
+                        |ui| {
+                            ui.set_width(140.);
+                            ui.weak(t("Ouvrir avec"));
+                        },
+                    );
+                    if let Some(choices) = &self.apps {
+                        let path = &self.paths[0];
+                        let internal = if app.settings.desktop_open.contains(&choices.mime) {
+                            None
+                        } else if is_image(path) && app.settings.general.viewer {
+                            Some(t("Visionneuse de Calypso"))
+                        } else if archives::suffix(path).is_some() {
+                            Some(t("Parcourir l’archive"))
+                        } else {
+                            None
+                        };
+                        if let Some(label) = internal {
+                            ui.label(label);
+                        } else if let Some(current) = choices.current() {
+                            let (area, _) = ui.allocate_exact_size(vec2(22., 22.), Sense::hover());
+                            launchers::paint(ui, area.center(), &current.icon, &current.name, 20.);
+                            ui.allocate_ui_with_layout(
+                                vec2(215., 22.),
+                                Layout::left_to_right(Align::Center),
+                                |ui| {
+                                    ui.add(Label::new(&current.name).truncate())
+                                        .on_hover_text(&choices.default);
+                                },
+                            );
+                        } else if choices.default.is_empty() {
+                            ui.weak(t("Aucune application par défaut"));
+                        } else {
+                            ui.label(&choices.default);
+                        }
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if self.saving {
+                                ui.spinner();
+                            } else if ui.button(t("Modifier…")).clicked() {
+                                self.choosing = true;
+                                self.association_error = None;
+                            }
+                        });
+                    } else {
+                        ui.spinner();
+                    }
+                });
+                if let Some(err) = &self.association_error {
+                    ui.colored_label(widgets::RED, err);
+                }
+            }
             row(ui, "Chemin", self.paths[0].display().to_string());
             if let Some(target) = &info.link {
                 row(ui, "Cible du lien", target);
@@ -306,14 +379,14 @@ impl Properties {
         }
     }
 
-    fn content(&mut self, ui: &mut Ui) {
+    fn content(&mut self, ui: &mut Ui, app: &mut Calypso) {
         ui.spacing_mut().item_spacing.y = 6.;
         if let Some(error) = &self.error {
             ui.colored_label(widgets::RED, error);
             return;
         }
         match self.page {
-            Page::General => self.general(ui),
+            Page::General => self.general(ui, app),
             Page::Selection => unreachable!("The selection uses a virtual list"),
             Page::Details | Page::Access => {
                 let Some(info) = &self.info else {
@@ -379,6 +452,7 @@ impl Properties {
                     self.info = Some(*info);
                 }
                 Update::Info(Err(e)) => self.error = Some(e.to_string()),
+                Update::Apps(apps) => self.apps = Some(apps),
                 Update::Size(totals, complete) => {
                     self.totals = totals;
                     self.complete = complete;
@@ -394,6 +468,40 @@ impl Properties {
         };
         ui.add(Label::new(RichText::new(format!("Propriétés · {title}")).heading()).truncate())
             .on_hover_text(title);
+        if self.choosing
+            && let Some(choices) = &mut self.apps
+        {
+            ui.label(format!(
+                "{} · {}",
+                t("Application par défaut pour ce type de fichier"),
+                choices.mime
+            ));
+            ui.separator();
+            if let Some(chosen) = choices.pick(ui) {
+                let id = chosen.id();
+                let mime = choices.mime.clone();
+                self.choosing = false;
+                self.saving = true;
+                app.spawn(move || {
+                    let result = operations::set_default(&mime, &id);
+                    Event::Association(mime, id, result)
+                });
+            }
+            ui.separator();
+            let path = &self.paths[0];
+            if (is_image(path) && app.settings.general.viewer || archives::suffix(path).is_some())
+                && app.settings.desktop_open.contains(&choices.mime)
+                && ui.button(t("Ouvrir ce type dans Calypso")).clicked()
+            {
+                app.settings.desktop_open.remove(&choices.mime);
+                app.dirty = true;
+                self.choosing = false;
+            }
+            if ui.button(t("Annuler")).clicked() {
+                self.choosing = false;
+            }
+            return false;
+        }
         ui.horizontal(|ui| {
             ui.selectable_value(&mut self.page, Page::General, t("Général"));
             if single {
@@ -419,7 +527,7 @@ impl Properties {
                 }
             });
         } else {
-            scroll.show(ui, |ui| self.content(ui));
+            scroll.show(ui, |ui| self.content(ui, app));
         }
         ui.separator();
         let mut close = false;

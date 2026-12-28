@@ -5,7 +5,7 @@ use crate::{
     thumbnails::{MAX, MIN},
 };
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -140,6 +140,9 @@ pub struct Preferences {
     pub marks: BTreeMap<PathBuf, Mark>,
     pub labels: Vec<crate::labels::Label>,
     pub kinds: Vec<crate::kinds::Kind>,
+    /// Types confiés au bureau même si Calypso sait les ouvrir lui-même.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub desktop_open: BTreeSet<String>,
     /// Gestionnaire par défaut avant Calypso, pour y revenir.
     pub manager_before: String,
     /// Code de la langue. Vide : le français.
@@ -184,6 +187,7 @@ impl Default for Preferences {
             marks: BTreeMap::new(),
             labels: crate::labels::standard(),
             kinds: crate::kinds::standard(),
+            desktop_open: BTreeSet::new(),
             manager_before: String::new(),
             language: String::new(),
             folder_backs: BTreeMap::new(),
