@@ -19,6 +19,29 @@ fn tab_from(path: &Path) -> Tab {
 }
 
 #[test]
+fn root_banner_reserves_space_only_for_root() {
+    let ctx = egui::Context::default();
+    for root in [false, true] {
+        let mut output = ctx.run_ui(Default::default(), |ui| {
+            let window = ui.max_rect();
+            let content = view::content_area(ui, root);
+            if root {
+                assert!(content.top() >= window.top() + 30.);
+                assert_eq!(content.left(), window.left());
+                assert_eq!(content.max, window.max);
+            } else {
+                assert_eq!(content, window);
+            }
+        });
+        output.textures_delta.clear();
+        let warning = output.shapes.iter().any(
+            |s| matches!(&s.shape, egui::Shape::Text(text) if text.galley.text().contains("ROOT")),
+        );
+        assert_eq!(warning, root);
+    }
+}
+
+#[test]
 fn sort_and_filter_update_the_selection() {
     let dir = tempdir().unwrap();
     let d = dir.path();

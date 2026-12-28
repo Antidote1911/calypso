@@ -47,6 +47,19 @@ Calypso ne nécessite pas Qt, KDE Frameworks ou le bureau Plasma. Les utilitaire
 | `plocate` | Recherche par index |
 | `lp` (CUPS) | Impression |
 
+### Exécution en administrateur
+
+Quand Calypso s’exécute en tant que **root**, un bandeau rouge **MODE ADMINISTRATEUR (ROOT)** apparaît en haut de la fenêtre, y compris dans la visionneuse. Le titre porte aussi la mention **[ROOT]**. Calypso vérifie les droits effectifs du processus, quel que soit le lanceur utilisé. Les programmes ouverts depuis cette fenêtre peuvent hériter des droits administrateur.
+
+Sur Packarch, si le paquet est installé et que `sudo calypso` fonctionne dans la session graphique, on peut réserver le clic droit d’un lanceur Waybar à ce mode. Dans le module `custom` du lanceur, ces deux actions utilisent le binaire installé. Le script `rofi_askpass` de Packarch demande le mot de passe si nécessaire.
+
+```json
+{
+  "on-click": "/usr/bin/calypso",
+  "on-click-right": "SUDO_ASKPASS=\"$HOME/.config/packarch/scripts/rofi_askpass\" /usr/bin/sudo -A -H -- /usr/bin/calypso"
+}
+```
+
 ## Navigation et personnalisation
 
 - Paramètres → Configuration générale ou **Ctrl+Alt+P** ouvre les réglages de démarrage, de thème, d’affichage des deux volets, de transfert et de lecture. La fenêtre est rangée en pages, avec une recherche. Les couleurs, la police, la taille du texte, la hauteur des lignes et l’échelle se règlent dans **Couleurs** et **Texte et densité**. **Sauvegarde** exporte ou restaure les réglages. **Appliquer** enregistre les choix. **Annuler** ferme la fenêtre sans les modifier. La restauration de session et les présentations mémorisées par dossier restent prioritaires à l’ouverture.

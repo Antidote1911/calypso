@@ -116,6 +116,18 @@ fn app_icon() -> egui::IconData {
     }
 }
 
+fn is_root() -> bool {
+    rustix::process::geteuid().is_root()
+}
+
+fn window_title() -> &'static str {
+    if is_root() {
+        "Calypso [ROOT]"
+    } else {
+        "Calypso"
+    }
+}
+
 fn main() -> eframe::Result<()> {
     // Appelé par ssh-add pour la phrase d'une clé.
     if network::askpass() {
@@ -161,6 +173,7 @@ fn main() -> eframe::Result<()> {
     let opts = eframe::NativeOptions {
         clipboard_shortcuts: false,
         viewport: ViewportBuilder::default()
+            .with_title(window_title())
             .with_inner_size([1320., 775.])
             .with_min_inner_size([780., 440.])
             .with_icon(app_icon())
@@ -2530,8 +2543,9 @@ impl eframe::App for Calypso {
             sync::annotate(plan);
             self.utility.signed = plan.is_some();
         }
-        self.render(ui);
-        self.quick_layer(ui);
+        let area = view::content_area(ui, is_root());
+        self.render(ui, area);
+        self.quick_layer(ui, area);
         self.floating(&ctx);
         if let Some((p, a)) = self.pending.take() {
             self.action(p, a);

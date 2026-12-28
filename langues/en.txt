@@ -528,6 +528,7 @@ Miniatures	Thumbnails
 Miniatures à gauche dans la visionneuse	Thumbnails on the left in the viewer
 Miroir	Mirror
 Mis en forme	Formatted
+⚠  MODE ADMINISTRATEUR (ROOT)	⚠  ADMINISTRATOR MODE (ROOT)
 Modifier	Edit
 Modifier ce lanceur…	Edit this launcher…
 Modifier le chemin    Ctrl+L	Edit the path    Ctrl+L

@@ -1,6 +1,6 @@
 [package]
 name = "calypso"
-version = "0.3.2"
+version = "0.3.3"
 edition = "2024"
 description = "Gestionnaire de fichiers Linux à deux volets"
 
@@ -23,7 +23,7 @@ eframe = { version = "0.38.1", default-features = false, features = ["accesskit"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 dirs = "7"
 wl-clipboard-rs = "0.9.5"
-rustix = { version = "1.1", features = ["fs", "event"] }
+rustix = { version = "1.1", features = ["fs", "event", "process"] }
 raw-window-handle = "0.6"
 wayland-client = { version = "0.31", features = ["system"] }
 tempfile = "3"

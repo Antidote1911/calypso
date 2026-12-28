@@ -7,6 +7,27 @@ use widgets::{
     BLUE, Colors, Icon, RED, band_button, button, child, fill, outline, rect, text, tri, width,
 };
 
+/// Réserver le bandeau avant les volets, la visionneuse et l’aperçu rapide.
+pub(super) fn content_area(ui: &mut Ui, root: bool) -> Rect {
+    let mut area = ui.max_rect();
+    if root {
+        let size = (look::size() + 2.).max(15.);
+        let height = (size + 19.).min(area.height());
+        let strip = rect(area.left(), area.top(), area.width(), height);
+        fill(ui, strip, widgets::rgb(0xb91c2d));
+        let mut banner = child(ui, strip, "root-banner");
+        banner.centered_and_justified(|ui| {
+            let warning = RichText::new(t("⚠  MODE ADMINISTRATEUR (ROOT)"))
+                .strong()
+                .color(Color32::WHITE)
+                .size(size);
+            ui.add(Label::new(warning).selectable(false));
+        });
+        area.min.y = strip.bottom();
+    }
+    area
+}
+
 pub(super) fn separator(ui: &mut Ui, r: Rect, c: Colors, id: &str, horizontal: bool) -> f32 {
     fill(ui, r, c.face);
     outline(ui, r, c.edge);
@@ -180,11 +201,10 @@ fn grip(ctx: &egui::Context, row: Rect, e: &Entry, mode: View, name_width: f32, 
 
 impl Calypso {
     /// Aperçu rapide, posé sur la liste assombrie. Cliquer à côté le ferme.
-    pub fn quick_layer(&mut self, ui: &mut Ui) {
+    pub fn quick_layer(&mut self, ui: &mut Ui, whole: Rect) {
         if self.fullscreen.is_none() || !self.stage.quick {
             return;
         }
-        let whole = ui.max_rect();
         let back = ui.interact(
             whole,
             ui.make_persistent_id("autour de l’aperçu"),
@@ -207,9 +227,8 @@ impl Calypso {
             self.close_viewer();
         }
     }
-    pub fn render(&mut self, ui: &mut Ui) {
+    pub fn render(&mut self, ui: &mut Ui, mut r: Rect) {
         let c = Colors::new(self.dark);
-        let mut r = ui.max_rect();
         fill(ui, r, c.face);
         if self.fullscreen.is_some() && !self.stage.quick {
             self.viewer_panel(ui, r, c);

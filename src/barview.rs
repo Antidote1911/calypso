@@ -1264,7 +1264,7 @@ impl Calypso {
             if bar.window {
                 // Une vraie fenêtre. Sa place revient au bureau.
                 let builder = ViewportBuilder::default()
-                    .with_title(format!("Calypso · {}", bar.name))
+                    .with_title(format!("{} · {}", window_title(), bar.name))
                     .with_inner_size(if bar.upright {
                         [150., 340.]
                     } else {
