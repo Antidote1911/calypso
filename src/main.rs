@@ -1,3 +1,4 @@
+mod actions;
 mod archives;
 mod attributes;
 mod backup;
@@ -614,7 +615,17 @@ impl Calypso {
                 Preferences::default()
             }
         };
-        let baseline = serde_json::to_value(&settings).unwrap_or_default();
+        let mut baseline = serde_json::to_value(&settings).unwrap_or_default();
+        if let Some(path) = &config
+            && !settings.personal.actions_installed
+            && let Err(err) = actions::install(path, &mut settings)
+                .and_then(|()| settings.save_changes(path, &mut baseline))
+        {
+            dialog = Some(Dialog::Notice(
+                "Installation des actions du clic droit impossible".into(),
+                err.to_string(),
+            ));
+        }
         let look = &settings.general.look;
         if look.font.is_empty() {
             widgets::font(ctx, "", 0);

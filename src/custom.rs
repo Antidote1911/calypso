@@ -10,6 +10,8 @@ pub struct Personal {
     #[serde(skip_serializing)]
     pub menus: BTreeMap<String, Vec<String>>,
     pub scripts: BTreeMap<String, String>,
+    /// Conserver aussi les suppressions après le premier lancement.
+    pub actions_installed: bool,
     /// Droits accordés aux scripts en Rhai.
     pub grants: BTreeMap<String, coded::Grant>,
     /// Scripts des trois colonnes libres.

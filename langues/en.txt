@@ -540,6 +540,7 @@ Modifié depuis	Modified within
 Modifié du	Modified from
 Modèle	Pattern
 Monter	Move up
+Monter l’ISO	Mount ISO
 Montre aussi ce qui n’existe que dans la destination, à cocher pour le mettre à la corbeille.	Also shows what exists only in the destination; tick it to move it to the trash.
 Montre ses boutons quand le pointeur passe dessus	Shows its buttons when the pointer is over it
 Montrer les images dans les dossiers	Show pictures inside folders
@@ -612,11 +613,13 @@ Ouvrir	Open
 Ouvrir avec	Open with
 Ouvrir avec le système	Open with the system
 Ouvrir avec…	Open with…
+Ouvrir ce dossier en root	Open this folder as root
 Ouvrir dans le volet	Open in the pane
 Ouvrir dans l’autre volet	Open in the other pane
 Ouvrir dans un nouvel onglet	Open in a new tab
 Ouvrir dans un onglet	Open in a tab
 Ouvrir d’un seul clic	Open with a single click
+Ouvrir en root	Open as root
 Ouvrir la carte	Open the map
 Ouvrir la corbeille…	Open the trash…
 Ouvrir la sélection dans un onglet	Open the selection in a tab
@@ -921,6 +924,7 @@ serveur.exemple.fr	server.example.com
 Échelle de l’interface	Interface scale
 Écrire et vérifier	Write and verify
 Écrit le script dans le dossier ouvert	Writes the script into the open folder
+Éditer en root	Edit as root
 Écriture	Write
 Édition	Edit
 Éléments vides, champs et listes tenues à jour :	Empty items, fields and live lists:

@@ -99,6 +99,19 @@ Les applications sont recherchées dans les dossiers XDG `applications`. Les fic
 - **Dossier → Format de dossier…** enregistre vue, colonnes, tri, groupes et filtre pour ce dossier, ses sous-dossiers, un motif, un type de contenu ou tous les dossiers. La règle la plus précise l’emporte. **Verrouiller le format** garde la présentation d’un onglet en changeant de dossier. La mémorisation automatique s’active dans **Préférences → Listes et miniatures**.
 - Le clic droit sur la barre d’état choisit ses champs : durée, extensions, camembert des types, origine du format.
 
+### Actions personnalisées du clic droit
+
+Au premier lancement de cette version, Calypso ajoute les actions suivantes au profil de l’utilisateur. **Ctrl+F10 → Scripts** permet de les modifier. **Barres et menus** permet de les déplacer ou de les retirer du menu **Fichier** ou **Fond de liste**.
+
+| Clic droit sur | Action | Résultat |
+| --- | --- | --- |
+| Une image ISO | Monter l’ISO | Monte le fichier en lecture seule avec UDisks et ouvre le volume dans un nouvel onglet. Pour le démonter, utiliser **Outils → Réseau et volumes**. |
+| Un dossier ou le fond de liste | Ouvrir en root | Ouvre le dossier choisi ou le dossier courant dans une nouvelle fenêtre de `/usr/bin/calypso`, avec le bandeau rouge. |
+| Une image | Définir comme fond d’écran | Utilise la même commande que la visionneuse, avec le script du bureau Packarch s’il est disponible. |
+| Un ou plusieurs fichiers texte, de code ou de configuration | Éditer en root | Ouvre les fichiers dans une nouvelle instance de Geany avec `sudo`. |
+
+Les scripts et leurs réglages sont conservés dans le [profil utilisateur](docs/scripts.md#actions-du-clic-droit). Une action supprimée ne revient pas au prochain démarrage.
+
 ## Types de fichiers, bureau et langue
 
 - **Paramètres → Types de fichiers** définit des familles et ce que font leurs clics, leur menu et le dépôt.

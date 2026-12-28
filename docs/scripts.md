@@ -2,6 +2,17 @@
 
 **Ctrl+F10** ouvre l’éditeur. Donner un nom au script puis choisir **Enregistrer**. **Exécuter** lance le texte visible, y compris les changements en cours. Un script enregistré est disponible dans les listes d’ajout des barres et des menus, sous la forme « Script · nom ».
 
+## Actions du clic droit
+
+Lors du premier lancement, Calypso enregistre les actions dans `personal.scripts` de `~/.config/calypso/preferences.json`. Les scripts **Ouvrir en root** et **Ouvrir ce dossier en root** utilisent respectivement `{fichier}` et `{source}`. Pour changer l’éditeur, ouvrir **Ctrl+F10 → Scripts → Éditer en root**, adapter le programme et ses arguments, puis enregistrer. Garder `{selection}` séparé des options pour transmettre chaque chemin en un seul argument.
+
+Deux fichiers Bash complètent ces scripts dans `~/.config/calypso/scripts/` ou sous `$XDG_CONFIG_HOME/calypso/scripts/`. On peut les modifier avec un éditeur de texte.
+
+- `administrateur.sh` lance le programme avec `sudo`. Il utilise `SUDO_ASKPASS` ou, sur Packarch, `rofi_askpass` si un mot de passe est demandé. L’éditeur par défaut est `/usr/bin/geany`.
+- `monter-iso.sh` utilise `udisksctl`, `losetup`, `findmnt` et `gdbus`. Il écrit sur sa sortie standard le point de montage que la commande `open-tab` reçoit dans `{sortie}`.
+
+**Définir comme fond d’écran** appelle directement `commande wallpaper`. Les fichiers et les scripts personnels existants sont conservés. Les lancements suivants respectent les modifications et les suppressions.
+
 ## Exemple pour les photographies
 
 ```text
