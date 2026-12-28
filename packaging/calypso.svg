@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="ocean" x2="0.25" y2="1">
+      <stop stop-color="#57c3ff"/><stop offset="1" stop-color="#2360b2"/>
+    </linearGradient>
+    <linearGradient id="sand" x2="0.2" y2="1">
+      <stop stop-color="#ffdb72"/><stop offset="1" stop-color="#ef9b27"/>
+    </linearGradient>
+  </defs>
+  <path d="M7 32Q7 19 20 19H47L60 32H108Q121 32 121 45V98Q121 111 108 111H20Q7 111 7 98Z" fill="#163a63"/>
+  <path d="M9 29Q9 17 21 17H46L59 29H107Q119 29 119 41V94Q119 106 107 106H21Q9 106 9 94Z" fill="url(#sand)"/>
+  <rect x="16" y="39" width="96" height="56" rx="6" fill="#fcf8df"/>
+  <path d="M5 56Q5 45 16 45H112Q123 45 123 56L119 98Q118 109 107 109H21Q10 109 9 98Z" fill="url(#ocean)"/>
+  <path d="M52 62H28V91H52M76 62H100V91H76" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 57V96" stroke="#bce9ff" stroke-width="4" stroke-linecap="round"/>
+</svg>

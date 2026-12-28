@@ -1,0 +1,934 @@
+(première et dernière date)	(first and last date)
+*.jpg;*.png  ou  vacances	*.jpg;*.png  or  holiday
++ Ce dossier	+ This folder
++ Clause	+ Clause
++ Dossier de favoris	+ Favourites folder
++ Racine	+ Root
++ Règle	+ Rule
++ Sélection	+ Selection
++ Séparateur	+ Separator
++ Variable	+ Variable
+0 : sans limite	0: no limit
+0 = défaut	0 = default
+0 désactive la limite	0 turns the limit off
+Accepter une heure d’écart exacte	Accept an exact one-hour difference
+Accueil et favoris	Home and favourites
+Accédé	Accessed
+Actif	Active
+Activer ou couper le son	Turn sound on or off
+Actualiser	Refresh
+Affichage	Display
+Affichage normal	Normal display
+Afficher	Show
+Afficher / masquer les fichiers cachés	Show / hide hidden files
+Afficher / masquer l’arbre	Show / hide the tree
+Afficher cette barre	Show this toolbar
+Afficher la file d’attente au lancement d’un transfert	Show the queue when a transfer starts
+Afficher le volet d’aperçu	Show the preview pane
+Afficher les fichiers cachés	Show hidden files
+Afficher les icônes dans les menus	Show icons in menus
+Afficher une bulle au survol d’un fichier	Show a tooltip when hovering a file
+Afficher uniquement l’icône	Show the icon only
+Agir (lancer des commandes)	Act (run commands)
+Agrandir   +	Zoom in   +
+Aide et raccourcis	Help and shortcuts
+Ajoute « (2) » quand le nom est déjà pris	Adds “(2)” when the name is taken
+Ajouter	Add
+Ajouter ce dossier aux favoris	Add this folder to favourites
+Ajouter la sélection, ou toute la liste si elle est vide	Add the selection, or the whole list if nothing is selected
+Ajouter les dossiers des deux volets	Add the folders of both panes
+Ajouter les dossiers sélectionnés	Add the selected folders
+Ajouter ou remplacer	Add or replace
+Ajouter ou retirer des favoris	Add to or remove from favourites
+Ajouter un jeu…	Add a set…
+Ajouter un lanceur…	Add a launcher…
+Ajouter une suite qui commence ainsi…	Add a sequence starting with this…
+Ajouter une étiquette	Add a label
+Ajouter…	Add…
+Album	Album
+Aller à un dossier	Go to folder
+Annuler	Cancel
+Annuler cette opération	Undo this operation
+Annuler une opération	Undo an operation
+Annuler une opération…	Undo an operation…
+Aperçu	Preview
+Aperçu et lecture	Preview and playback
+Aperçu rapide	Quick look
+Applications installées	Installed applications
+Applications installées…	Installed applications…
+Applications pour ouvrir	Applications to open with
+Appliquer	Apply
+Appliquer aussi au contenu des dossiers	Also apply to folder contents
+Appliquer ce choix aux conflits suivants de ce lot	Apply this choice to the next conflicts in this batch
+Appliquer les droits	Apply permissions
+Appliquer sans enregistrer	Apply without saving
+Appliquer toutes les cases ci-dessus	Apply all the boxes above
+Arborescence	Folder tree
+Arbre partagé	Shared tree
+Arrêter	Stop
+Arrêter le lot	Stop the batch
+Arrêter le script	Stop the script
+Arrêter l’analyse	Stop the analysis
+Arrêtée	Stopped
+Artiste	Artist
+Aucun	None
+Aucun dossier	No folder
+Aucun dossier à mesurer	No folder to measure
+Aucun fichier	No file
+Aucun fichier dans le presse-papiers	No file on the clipboard
+Aucun programme externe.	No external program.
+Aucun script. Créez-en un avec Ctrl+F10.	No script. Create one with Ctrl+F10.
+Aucun site enregistré	No saved site
+Aucun texte ni image dans le presse-papiers	No text or image on the clipboard
+Aucun élément	No item
+Aucun. Déverrouillez l’appareil et autorisez le transfert de fichiers.	None. Unlock the device and allow file transfer.
+Aucune	None
+Aucune action	No action
+Aucune application trouvée	No application found
+Aucune commande	No command
+Aucune connexion depuis l’ouverture	No connection since startup
+Aucune image disponible	No picture available
+Aucune opération à annuler	Nothing to undo
+Aucune suppression.	No deletion.
+Aucune sélection	No selection
+Automatique	Automatic
+Autoriser les scripts automatiques	Allow automatic scripts
+Autre application…	Other application…
+Autre programme	Other program
+Autres actions	More actions
+Autres commandes	More commands
+Avant · tirez pour recadrer	Before · drag to crop
+Avec les autres fenêtres de Calypso	With the other Calypso windows
+Avec les sous-dossiers	With subfolders
+Avec une miniature	With a thumbnail
+Barre	Toolbar
+Barre d’état	Status bar
+Barre flottante	Floating toolbar
+Barres	Toolbars
+Barres de taille	Size bars
+Barres et menus d’origine. Les lanceurs sont gardés.	Original toolbars and menus. Launchers are kept.
+Barres et scripts	Toolbars and scripts
+Basculer côte à côte	Switch to side by side
+Basculer superposés	Switch to stacked
+Bouton ajouté · Ctrl+F9 pour le modifier	Button added · Ctrl+F9 to edit it
+Bouton central sur un fichier	Middle button on a file
+Boutons	Buttons
+Branche retirée des épingles	Branch unpinned
+Branche épinglée en haut de l’arborescence	Branch pinned at the top of the tree
+Bulle d’aide	Tooltip
+Cachés	Hidden
+Calcul en cours…	Calculating…
+Calculer la taille des dossiers	Calculate folder sizes
+Calculer les tailles	Calculate sizes
+Calypso	Calypso
+Carnet de sites	Site book
+Cases à cocher	Check boxes
+Ce dossier	This folder
+Ce dossier ne peut pas être déplacé ni renommé	This folder cannot be moved or renamed
+Ce dossier n’existe pas	This folder does not exist
+Ce fichier existe déjà, ou le calcul continue	This file already exists, or the calculation is still running
+Ce masque donne un nom invalide ou deux fois le même	This mask gives an invalid name or the same name twice
+Ce nom est vide, interdit ou déjà pris	This name is empty, forbidden or taken
+Ce nom existe déjà	This name already exists
+Certaines valeurs sont encore en lecture. Réessayez dans un instant.	Some values are still being read. Try again in a moment.
+Ces programmes pourront être lancés par les boutons :	The buttons will be able to run these programs:
+Cet onglet est verrouillé	This tab is locked
+Cette image n’indique pas de lieu	This picture has no location
+Champ de chemin	Path field
+Champ de filtre	Filter field
+Champ de recherche	Search field
+Changer l’icône du dossier	Change the folder icon
+Chaque fichier est d’abord écrasé par des zéros. Sur un SSD, ou avec Btrfs et ZFS, d’anciennes copies peuvent subsister sur le disque.	Each file is first overwritten with zeros. On an SSD, or with Btrfs and ZFS, old copies may remain on the disk.
+Chaque profil conserve l’ensemble des raccourcis personnalisés.	Each profile keeps the whole set of custom shortcuts.
+Chemin	Path
+Chemin non UTF-8	Non-UTF-8 path
+Chemin non UTF-8 : l’ordre ne peut pas être enregistré	Non-UTF-8 path: the order cannot be saved
+Chercher	Find
+Chercher dans toutes les commandes	Search all commands
+Chercher les dossiers vides	Find empty folders
+Chercher les doublons	Find duplicates
+Chercher les plus gros fichiers	Find the biggest files
+Chercher une application	Find an application
+Chercher une commande	Find a command
+Chercher une icône, ou coller le chemin d’une image	Find an icon, or paste a picture path
+Chiffres	Digits
+Choisir Calypso	Choose Calypso
+Choisir les colonnes…	Choose columns…
+Choisir l’un affiche aussi l’autre.	Choosing one also shows the other.
+Choisir par défaut	Set as default
+Choisir…	Choose…
+Choisissez OK ou Annuler avant de quitter	Choose OK or Cancel before quitting
+Choisissez OK pour garder les changements, ou Annuler	Choose OK to keep the changes, or Cancel
+Choisissez une ligne pour la modifier.	Choose a line to edit it.
+Choix du regroupement	Grouping choice
+Cible du lien	Link target
+Clic droit pour supprimer	Right-click to delete
+Cliquez sur une combinaison pour la désactiver, la retirer ou la prolonger.	Click a shortcut to turn it off, remove it or extend it.
+Clé SSH	SSH key
+Cocher les suppressions	Tick the deletions
+Collections	Collections
+Collections…	Collections…
+Coller	Paste
+Coller dans ce dossier	Paste into this folder
+Coller dans un nouveau fichier	Paste into a new file
+Coller dans un nouveau fichier…	Paste into a new file…
+Coller un texte…	Paste text…
+Coller une somme attendue pour comparer	Paste an expected checksum to compare
+Collez ici le texte d’un bouton, d’une barre ou d’un jeu.	Paste here the text of a button, a toolbar or a set.
+Collez ici un thème copié	Paste a copied theme here
+Colonnes	Columns
+Colonnes affichées	Shown columns
+Commande	Command
+Commandes et raccourcis	Commands and shortcuts
+Commandes et raccourcis…	Commands and shortcuts…
+Commentaire	Comment
+Commentaire facultatif	Optional comment
+Comparaison	Comparison
+Comparaison…	Comparison…
+Comparer	Compare
+Comparer deux images	Compare two pictures
+Comparer les noms	Compare names
+Compression	Compression
+Configuration générale	Preferences
+Configuration générale…	Preferences…
+Connexion perdue · nouvel essai…	Connection lost · trying again…
+Connexion à GIO…	Connecting to GIO…
+Contenu	Contents
+Contenu d’origine. Les lanceurs sont gardés.	Original contents. Launchers are kept.
+Continuer	Continue
+Convertir	Convert
+Convertir en	Convert to
+Convertir les images	Convert pictures
+Convertir les images…	Convert pictures…
+Copie de la source vers la destination, sous-dossiers compris. Aucune suppression.	Copies the source to the destination, subfolders included. Nothing is deleted.
+Copie des éléments manquants de chaque côté. Pour les fichiers différents, la flèche propose la version la plus récente.	Copies missing items to each side. For files that differ, the arrow suggests the newest version.
+Copier	Copy
+Copier VERS=/tmp	Copier VERS=/tmp
+Copier ce chemin	Copy this path
+Copier ce dossier	Copy this folder
+Copier ce qui est plus récent	Copy what is newer
+Copier comme texte	Copy as text
+Copier dans le presse-papiers	Copy to clipboard
+Copier le chemin	Copy path
+Copier le thème	Copy the theme
+Copier les chemins	Copy paths
+Copier les colonnes en texte	Copy columns as text
+Copier les colonnes sans en-têtes	Copy columns without headers
+Copier ou déplacer	Copy or move
+Copier ses balises ici	Copy its tags here
+Copier sous…	Copy as…
+Copier vers la destination	Copy to destination
+Copier vers l’autre volet	Copy to the other pane
+Corbeille	Trash
+Couleur	Colour
+Couleurs	Colours
+Couleurs d’origine	Original colours
+Couper	Cut
+Couper ce dossier	Cut this folder
+Créer	Create
+Créer un jeu à compléter	Create a set to fill in
+Créer un lien	Create a link
+Créer un lien physique	Create a hard link
+Créer un lien relatif	Create a relative link
+Créer un lien symbolique	Create a symbolic link
+Créer une archive	Create an archive
+Créer une archive…	Create an archive…
+Créé	Created
+Ctrl+Tab montre la liste	Ctrl+Tab shows the list
+Curseur de taille	Size slider
+Côté maximal	Largest side
+Dans	In
+Dans l’autre volet, chacune dans son dossier	In the other pane, each in its own folder
+Dans vos icônes personnelles, avec les dossiers et un mode d’emploi	In your personal icons, with folders and instructions
+Dates au format 31/12/2026 23:59:00.	Dates as 31/12/2026 23:59:00.
+Dates relatives	Relative dates
+Demande le mot de passe pour cette seule opération, par polkit. Ne concerne pas les dates.	Asks for the password for this operation only, through polkit. Does not apply to dates.
+Demande secret-tool (libsecret)	Needs secret-tool (libsecret)
+Demande une fonction colonne(f). La colonne s’ajoute par un clic droit sur les titres.	Needs a colonne(f) function. Right-click the headers to add the column.
+Demander confirmation avant chaque copie ou déplacement	Ask before each copy or move
+Descendre	Move down
+Description	Description
+Destination indisponible	Destination unavailable
+Deux arbres	Two trees
+Deux dossiers accessibles sont nécessaires	Two reachable folders are needed
+Deux lots avancent ensemble s’ils n’ont aucun disque en commun.	Two batches run together if they share no disk.
+Deux sens	Both ways
+Deux volets côte à côte	Two panes side by side
+Deux volets superposés	Two stacked panes
+Diaporama	Slideshow
+Dimensions	Dimensions
+Directement en plein écran	Straight to full screen
+Directement ici	Directly here
+Disponible	Available
+Dispositions	Layouts
+Dispositions enregistrées…	Saved layouts…
+Dispositions…	Layouts…
+Donnez un nom de fichier qui n’existe pas encore	Give a file name that does not exist yet
+Dossier	Folder
+Dossier actif	Active folder
+Dossier correspondant indisponible ou onglet verrouillé	Matching folder unavailable or tab locked
+Dossier de l’autre volet	Folder of the other pane
+Dossier du carnet, facultatif	Site book folder, optional
+Dossier parent	Parent folder
+Dossier personnel	Home folder
+Dossier temporaire	Temporary folder
+Dossier ~/.cache/thumbnails, selon la norme freedesktop.	Folder ~/.cache/thumbnails, following the freedesktop standard.
+Dossiers	Folders
+Dossiers : */Images*	Folders: */Pictures*
+Dossiers aussi	Folders too
+Dossiers récents	Recent folders
+Dossiers toujours par nom	Folders always by name
+Dossiers vides et gros fichiers	Empty folders and big files
+Doublons	Duplicates
+Droits	Permissions
+Droits accordés	Granted rights
+Droits d’accès	Permissions
+Droits, propriétaire et dates	Permissions, owner and dates
+Droits, propriétaire et dates…	Permissions, owner and dates…
+Dupliquer	Duplicate
+Dupliquer l’onglet	Duplicate tab
+Durée	Duration
+Débit maximal	Maximum speed
+Début	Start
+Début de groupe	Start of group
+Début du fichier	Start of the file
+Déc.	Dec.
+Décaler	Shift
+Décaler les dates de prise de vue	Shift the dates taken
+Décocher	Untick
+Décoché : double-cliquer ouvre l’application du bureau.	Unticked: double-click opens the desktop application.
+Découper	Split
+Découper en volumes de	Split into volumes of
+Découper un fichier	Split a file
+Définir comme fond d’écran	Set as wallpaper
+Délai du diaporama	Slideshow delay
+Délier la navigation	Unlink navigation
+Démarrage et volets	Startup and panes
+Démarrer	Start
+Démarrer la veille avec la session	Start the background service with the session
+Déplacer	Move
+Déplacer ce qui est plus récent	Move what is newer
+Déplacer sous…	Move as…
+Déplacer vers la destination	Move to destination
+Déplier tous les groupes	Expand all groups
+Détacher	Detach
+Détacher l’onglet dans une fenêtre	Detach the tab into a window
+Détails	Details
+Détails avec miniatures	Details with thumbnails
+Déverrouillez cet onglet pour parcourir son historique	Unlock this tab to browse its history
+D’origine	Original
+Effacer	Clear
+Effacer cette liste	Clear this list
+Effacer la session enregistrée	Clear the saved session
+Effacer le contenu et supprimer	Wipe and delete
+Effacer le contenu et supprimer…	Wipe and delete…
+Effacer le journal	Clear the log
+Effacer les dossiers récents et fréquents	Clear recent and frequent folders
+Effacer l’historique des onglets	Clear the tab history
+Elle est réécrite si la restauration au démarrage est active	It is written again if restoring at startup is on
+Emplacement	Location
+En colonne	As a column
+En marche	Running
+En parallèle par disque	In parallel per disk
+En tant qu’administrateur	As administrator
+Enregistrer	Save
+Enregistrer en collection…	Save as a collection…
+Enregistrer et exécuter	Save and run
+Enregistrer ici	Save here
+Enregistrer les deux volets, leurs onglets, les tris, l’arbre et l’aperçu.	Save both panes, their tabs, sorting, the tree and the preview.
+Enregistrer les onglets du volet actif pour les rouvrir ensemble.	Save the active pane’s tabs to reopen them together.
+Enregistrer les raccourcis actuels	Save the current shortcuts
+Enregistrer pour	Save for
+Enregistrez une recherche avec « Préréglages », dans le panneau Rechercher.	Save a search with “Presets”, in the Search panel.
+Espace disque	Disk space
+Espace extensible	Flexible space
+Espace libre	Free space
+Exclure	Exclude
+Exemple  Photo-{n}   →   Photo-001.jpg	Example  Photo-{n}   →   Photo-001.jpg
+Exemples : Photos*  ou  /mnt/*/films	Examples: Photos*  or  /mnt/*/films
+ExifTool n’est pas installé	ExifTool is not installed
+Exporter	Export
+Exporter ici	Export here
+Expression	Expression
+Expression pour le contenu	Expression for the contents
+Expression régulière	Regular expression
+Expression régulière dans le champ	Regular expression in the field
+Extension	Extension
+Extensions	Extensions
+Extensions en plus	Extra extensions
+Extraire	Extract
+Extraire dans un dossier	Extract into a folder
+Extraire ici	Extract here
+Extraire la sélection	Extract the selection
+Extraire l’archive…	Extract the archive…
+Extraire une archive	Extract an archive
+Extraire une archive…	Extract an archive…
+Extraire vers l’autre volet	Extract to the other pane
+Exécute la fonction dans le volet actif	Runs the function in the active pane
+Exécution	Execute
+Exécution réservée aux dossiers et aux programmes	Execute only for folders and programs
+F5 relit les thèmes après une installation ou une mise à jour.	F5 reads the themes again after an install or update.
+Facultatif avec un agent SSH	Optional with an SSH agent
+Facultatif, par exemple ~/.ssh/id_ed25519	Optional, for example ~/.ssh/id_ed25519
+Favori	Favourite
+Favoris	Favourites
+Accès rapide	Quick access
+Accueil	Home
+Lanceur	Launcher
+Favoris, alias et dossiers appariés	Favourites, aliases and paired folders
+Fenêtre séparée	Separate window
+Fermer	Close
+Fermer cet onglet	Close this tab
+Fermer les autres onglets	Close other tabs
+Fermer l’onglet	Close tab
+Fichier vide	Empty file
+Fichier, par exemple ~/calypso.json	File, for example ~/calypso.json
+Fichiers	Files
+Fichiers : *.(mp3|flac)	Files: *.(mp3|flac)
+Fichiers cachés	Hidden files
+Fichiers des sous-dossiers	Files in subfolders
+Fichiers posés dessus	Files dropped on it
+Filtre	Filter
+Filtre composé	Compound filter
+Filtre d’affichage	View filter
+Filtrer	Filter
+Filtrer par chemin	Filter by path
+Filtrer par nom…	Filter by name…
+Filtrer par type, date ou taille	Filter by type, date or size
+Filtrer…	Filter…
+Filtres récents	Recent filters
+Fonction	Function
+Fond	Background
+Fond   B	Background   B
+Fond de la liste dans ce dossier	List background in this folder
+Fond de la visionneuse	Viewer background
+Fond du thème	Theme background
+Fond d’écran demandé au bureau	Wallpaper sent to the desktop
+Format	Format
+Format de dossier	Folder format
+Format de dossier…	Folder format…
+Format enregistré	Format saved
+Fusionner	Merge
+Garde les deux : le nouveau reçoit « copie » dans son nom.	Keeps both: the new one gets “copie” in its name.
+Garder dans le trousseau	Keep in the keyring
+Garder le nom visible en défilant de côté	Keep the name visible when scrolling sideways
+Garder les fichiers en trop	Keep the extra files
+Garder les métadonnées (date, appareil, lieu…)	Keep metadata (date, camera, location…)
+Garder l’extension	Keep the extension
+Gestionnaire de fichiers par défaut	Default file manager
+Glisser vers une barre ou un menu	Drag to a toolbar or a menu
+Glisser-déposer	Drag and drop
+Grandes icônes	Large icons
+Groupe	Group
+Grouper des références sans déplacer les originaux. Les opérations sur les fichiers s’appliquent aux originaux. « Voyages/Bretagne » range une collection dans une autre.	Groups references without moving the originals. File operations apply to the originals. “Travel/Brittany” nests one collection in another.
+Groupes d’onglets	Tab groups
+Groupes d’onglets…	Tab groups…
+Groupes en ordre inverse	Groups in reverse order
+Général	General
+Gérer les favoris…	Manage favourites…
+Gérer les étiquettes	Manage labels
+Hauteur des lignes	Row height
+Hexadécimal	Hexadecimal
+Hexadécimal…	Hexadecimal…
+Icône	Icon
+Icônes	Icons
+Ignorer	Skip
+Ignorer les accents	Ignore accents
+Ils seront retirés de l’archive, sans passer par la corbeille.	They will be removed from the archive without going to the trash.
+Image de ce dossier ou choisie en face	Picture from this folder or chosen in the other pane
+Image entière	Whole picture
+Importer	Import
+Importer la sélection	Import the selection
+Importer l’archive sélectionnée	Import the selected archive
+Importer un bouton, une barre ou un jeu copié comme texte	Import a button, toolbar or set copied as text
+Imprimer	Print
+Indiquez une image existante.	Give an existing picture.
+Insérer avant	Insert before
+Intégration au bureau	Desktop integration
+Inverser	Invert
+Inverser : tout sauf ces fichiers	Invert: everything except these files
+Inverser la sélection	Invert selection
+Inverser le sens pour ce fichier	Reverse the direction for this file
+Inverser l’ordre des groupes	Reverse the group order
+Jeux de barres enregistrés	Saved toolbar sets
+Joindre les morceaux	Join the parts
+Journal	Log
+Journal de connexion	Connection log
+Jusqu’au prochain dossier	Until the next folder
+La carte s’ouvre dans votre navigateur.\nLe site openstreetmap.org recevra ces coordonnées.	The map opens in your browser.\nopenstreetmap.org will receive these coordinates.
+La lecture du lieu demande ExifTool	Reading the location needs ExifTool
+La page s’ouvre dans le navigateur, qui l’imprime.	The page opens in the browser, which prints it.
+La plus récente est en premier. Les remplacements et les suppressions définitives n’y figurent pas.	Newest first. Replacements and permanent deletions are not listed.
+La suppression est définitive : rien ne passe par la corbeille.	Deletion is permanent: nothing goes to the trash.
+La taille est reprise. Sous Wayland, le bureau choisit l’emplacement.	The size is restored. On Wayland, the desktop chooses the position.
+Lancer	Run
+Lanceurs d’applications	Application launchers
+Lanceurs d’applications…	Application launchers…
+Largeur	Width
+Le bureau le range chiffré ; Calypso ne l’écrit pas.	The desktop stores it encrypted; Calypso does not write it.
+Le champ de filtre n’est dans aucune barre visible	The filter field is not in any visible toolbar
+Le clic bascule sans effacer la sélection	A click toggles without clearing the selection
+Le fichier de préférences n’est pas lisible : rien n’est enregistré.	The preferences file cannot be read: nothing is saved.
+Le mot de passe est gardé en mémoire jusqu’à la fermeture.	The password is kept in memory until you quit.
+Le mot de passe n’est pas enregistré dans Calypso.	The password is not saved in Calypso.
+Le résultat s’affiche dans le volet. Rien n’est supprimé.	The result is shown in the pane. Nothing is deleted.
+Lecture	Read
+Lecture de la corbeille	Reading the trash
+Lecture des fichiers…	Reading files…
+Lecture du thème…	Reading the theme…
+Lecture…	Reading…
+Les commandes externes utilisent vos droits. Voir docs/scripts.md.	External commands run with your rights. See docs/scripts.md.
+Les commandes gardent leurs confirmations. « exec » lance un programme avec vos droits.	Commands still ask for confirmation. “exec” runs a program with your rights.
+Les droits de ce type d’élément ne peuvent pas être modifiés ici.	Permissions of this kind of item cannot be changed here.
+Les fichiers de même taille sont comparés par contenu. Les liens physiques sont comptés une seule fois.	Files of the same size are compared by contents. Hard links are counted once.
+Les fichiers différents sont décochés par défaut. Les liens symboliques sont ignorés.	Files that differ are unticked by default. Symbolic links are skipped.
+Les navigateurs s’en servent pour montrer un téléchargement.	Browsers use it to show a download.
+Les opérations terminées apparaîtront ici.	Finished operations will appear here.
+Les originaux sont conservés. Les copies portent le suffixe « - converti ».	Originals are kept. Copies get the suffix “- converti”.
+Les raccourcis changent tout de suite, sans Appliquer.	Shortcuts change at once, without Apply.
+Les règles s’appliquent l’une après l’autre, après le modèle.	Rules apply one after the other, after the pattern.
+Les résultats s’ouvrent dans un onglet. Le filtre du haut permet d’affiner la liste.	Results open in a tab. The filter above narrows the list.
+Les sauvegardes de préférences contiennent aussi les dossiers récents de leur date.	Preference backups also contain the recent folders of their date.
+Les volets ont changé. Relancez la comparaison pour ces dossiers.	The panes have changed. Compare again for these folders.
+Les éléments créés iront à la corbeille.	Created items will go to the trash.
+Lier la navigation	Link navigation
+Lieu de la photo	Photo location
+Lieu de la photo sur une carte	Photo location on a map
+Lignes alternées	Alternating rows
+Lignes pour le nom	Lines for the name
+Lire des fichiers	Read files
+Liste	List
+Liste de dossier	Folder listing
+Liste de dossier…	Folder listing…
+Liste des favoris	Favourites list
+Liste et souris	List and mouse
+Lister	Lister
+Listes et miniatures	Lists and thumbnails
+Lié à l’onglet de l’autre volet	Linked to the other pane’s tab
+Lot	Batch
+Lâchez ici un dossier, une application ou un programme	Drop a folder, an application or a program here
+L’empreinte est la bonne, l’accepter	The fingerprint is right, accept it
+L’extrait dans vos icônes personnelles. F5 ensuite.	Extracts it into your personal icons. Then press F5.
+L’impression demande CUPS (commande « lp »), absent ici	Printing needs CUPS (the “lp” command), missing here
+L’ordre libre s’applique à un dossier, pas à des résultats	Free order applies to a folder, not to results
+Maj déplace, Ctrl copie, Ctrl+Maj crée un lien. Le bouton droit ouvre un menu.	Shift moves, Ctrl copies, Ctrl+Shift links. The right button opens a menu.
+Masquer	Hide
+Masquer les dossiers	Hide folders
+Masquer l’arborescence	Hide the folder tree
+Masquer sinon	Hide otherwise
+Masqués dans les listes et les recherches, même avec les fichiers cachés. Les copies les prennent quand même.	Hidden from lists and searches, even with hidden files shown. Copies still include them.
+Menu du clic droit	Right-click menu
+Menus du clic droit	Right-click menus
+Mettre ce dossier à la corbeille	Move this folder to the trash
+Mettre à jour l’existant seulement	Update existing files only
+Mettre à la corbeille	Move to trash
+Miniatures	Thumbnails
+Miniatures à gauche dans la visionneuse	Thumbnails on the left in the viewer
+Miroir	Mirror
+Mis en forme	Formatted
+Modifier	Edit
+Modifier ce lanceur…	Edit this launcher…
+Modifier le chemin    Ctrl+L	Edit the path    Ctrl+L
+Modifier les raccourcis…	Edit shortcuts…
+Modifier l’onglet	Edit the tab
+Modifier…	Edit…
+Modifié	Modified
+Modifié depuis	Modified within
+Modifié du	Modified from
+Modèle	Pattern
+Monter	Move up
+Montre aussi ce qui n’existe que dans la destination, à cocher pour le mettre à la corbeille.	Also shows what exists only in the destination; tick it to move it to the trash.
+Montre ses boutons quand le pointeur passe dessus	Shows its buttons when the pointer is over it
+Montrer les images dans les dossiers	Show pictures inside folders
+Mosaïque	Tiles
+Mosaïques	Tiles
+Mot de passe	Password
+Mot de passe facultatif	Optional password
+Mot de passe facultatif · AES-256	Optional password · AES-256
+Motif	Pattern
+Motif incorrect	Invalid pattern
+Mots-clés	Keywords
+Mémoriser la présentation de chaque dossier modifié	Remember the layout of each folder you change
+Mémoriser la présentation du dossier	Remember the folder’s layout
+Mémoriser pour ce dossier	Remember for this folder
+Métadonnées	Metadata
+Métadonnées…	Metadata…
+Mêler dossiers et fichiers	Mix folders and files
+Mêmes instructions que les scripts, une par ligne.	Same instructions as scripts, one per line.
+Navigation	Navigation
+Navigation indépendante	Independent navigation
+Navigation liée	Linked navigation
+Ne comparer que les fichiers qui vérifient :	Only compare files that match:
+Ne jamais montrer	Never show
+Ne pose aucune question. Les erreurs et les conflits sont réunis à la fin, avec une relance possible. S’applique aux prochains lots.	Asks nothing. Errors and conflicts are gathered at the end and can be retried. Applies to the next batches.
+Ne rien sélectionner	Select nothing
+Nom	Name
+Nom actuel	Current name
+Nom de la commande	Command name
+Nom distant	Remote name
+Nom du groupe	Group name
+Nom du jeu	Set name
+Nom du préréglage	Preset name
+Nom du site	Site name
+Nom, couleur et verrou de l’onglet	Tab name, colour and lock
+Non	No
+Note	Rating
+Noto Sans (d’origine)	Noto Sans (original)
+Nouveau	New
+Nouveau dossier	New folder
+Nouveau fichier	New file
+Nouveau nom	New name
+Nouveau profil	New profile
+Nouveau sous-dossier	New subfolder
+Nouveau type	New type
+Nouveaux seuls	New ones only
+Nouvel onglet	New tab
+Nouvel onglet    Ctrl+T	New tab    Ctrl+T
+Nouvelle barre	New toolbar
+Nouvelle fenêtre	New window
+Numéroter les doublons	Number duplicates
+N’afficher que ces fichiers	Show only these files
+Onglets	Tabs
+Onglets en haut	Tabs on top
+Options	Options
+Opération encore en cours	Operation still running
+Opération interrompue · voir le journal	Operation interrupted · see the log
+Ordre décroissant	Descending order
+Ordre libre	Free order
+Ordre libre : tirez les fichiers pour les ranger	Free order: drag files to arrange them
+Oublier	Forget
+Oublier la présentation du dossier	Forget the folder’s layout
+Oublier l’ordre libre	Forget the free order
+Oui, après une copie	Yes, after a copy
+Outils	Tools
+Ouverture impossible	Cannot open
+Ouvrez deux volets avec F4	Open two panes with F4
+Ouvrez deux volets avec F4.	Open two panes with F4.
+Ouvrez le deuxième volet pour choisir la destination	Open the second pane to choose the destination
+Ouvrir	Open
+Ouvrir avec	Open with
+Ouvrir avec le système	Open with the system
+Ouvrir avec…	Open with…
+Ouvrir dans le volet	Open in the pane
+Ouvrir dans l’autre volet	Open in the other pane
+Ouvrir dans un nouvel onglet	Open in a new tab
+Ouvrir dans un onglet	Open in a tab
+Ouvrir d’un seul clic	Open with a single click
+Ouvrir la carte	Open the map
+Ouvrir la corbeille…	Open the trash…
+Ouvrir la sélection dans un onglet	Open the selection in a tab
+Ouvrir les images dans la visionneuse de Calypso	Open pictures in Calypso’s viewer
+Ouvrir pour imprimer	Open to print
+Ouvrir un terminal	Open a terminal
+Panneau d’outils	Tool panel
+Par exemple « il y a 5 min » ou « hier 14:30 ».	For example “il y a 5 min” or “hier 14:30”.
+Paramètres	Settings
+Parcourir une archive	Browse an archive
+Parcourir une archive…	Browse an archive…
+Parent	Parent
+Partager avec Dolphin et les autres applications	Share with Dolphin and other applications
+Partager les miniatures avec les autres applications	Share thumbnails with other applications
+Pas	Step
+Pause	Pause
+Permuter	Swap
+Permuter les volets	Swap panes
+Personnaliser	Customise
+Personnaliser Calypso	Customise Calypso
+Personnaliser les barres	Customise toolbars
+Personnaliser les barres…	Customise toolbars…
+Petites icônes	Small icons
+Peut sortir de Calypso, vers un autre écran	Can leave Calypso, to another screen
+Phrase de la clé	Key passphrase
+Pivoter à droite	Rotate right
+Pivoter à gauche	Rotate left
+Plein écran	Full screen
+Plein écran   F11	Full screen   F11
+Plusieurs jeux…	Several sets…
+Pochette	Cover
+Police	Font
+Port	Port
+Prendre ce fichier comme modèle	Use this file as the model
+Prendre la place libre	Use the free room
+Prise de vue	Date taken
+Programme Rhai	Rhai program
+Programme et arguments, par ex. firefox --new-window	Program and arguments, e.g. firefox --new-window
+Propriétaire	Owner
+Propriétés	Properties
+Propriétés de ce dossier	Properties of this folder
+Propriétés du dossier	Folder properties
+Précédent	Back
+Précédent, Suivant et onglets fermés	Back, Forward and closed tabs
+Préférences	Preferences
+Préférences non enregistrées	Preferences not saved
+Préréglages	Presets
+Présentation du dossier réinitialisée	Folder layout reset
+Présentation enregistrée pour ce dossier	Layout saved for this folder
+Puis par	Then by
+Quadrillage	Grid lines
+Quitter	Quit
+Raccourci global : le bureau demande la touche au démarrage de la veille.	Global shortcut: the desktop asks for the key when the service starts.
+Raccourcis	Shortcuts
+Raccourcis d’origine	Original shortcuts
+Racine  /	Root  /
+Rangé dans	Stored in
+Recherche des applications…	Looking for applications…
+Rechercher	Search
+Rechercher un nom	Search for a name
+Rechercher un réglage	Search settings
+Rechercher une application	Search for an application
+Rechercher une application…	Search for an application…
+Rechercher…	Search…
+Recherches	Searches
+Reconnecté	Reconnected
+Regrouper	Group
+Regrouper la liste	Group the list
+Regrouper…	Group…
+Relancer	Run again
+Relancer Calypso ouvre un onglet dans la fenêtre existante.	Starting Calypso again opens a tab in the existing window.
+Relire	Read again
+Relire et comparer chaque fichier après la copie	Read back and compare each file after copying
+Remplacer	Replace
+Remplacer les onglets	Replace the tabs
+Remplacer par	Replace with
+Remplir un carré, en rognant l’image	Fill a square, cropping the picture
+Remplit la colonne	Fills the column
+Renommer	Rename
+Renommer ce dossier	Rename this folder
+Renommer dans la liste avec F2	Rename in the list with F2
+Renommer en série	Batch rename
+Renommer en série…	Batch rename…
+Renommer le nouveau	Rename the new one
+Replier tous les groupes	Collapse all groups
+Reprendre	Resume
+Reprendre ce format ci-dessus	Copy this format above
+Reprendre le nom calculé	Use the calculated name
+Reprendre l’icône du thème	Use the theme’s icon
+Reprendre…	Resume…
+Respecter la casse	Match case
+Restaurer des fichiers	Restore files
+Restaurer la session au démarrage	Restore the session at startup
+Restaurer les onglets et la disposition au démarrage	Restore tabs and layout at startup
+Restaurer à l’emplacement d’origine. Un nom déjà utilisé bloque la restauration.	Restores to the original location. A name already in use blocks it.
+Restaurer…	Restore…
+Retenir ou écarter cette photo	Keep or reject this photo
+Retirer	Remove
+Retirer des favoris	Remove from favourites
+Retirer les références sélectionnées	Remove the selected references
+Retour	Back
+Retour à la ligne	Word wrap
+Revenir au dossier	Back to the folder
+Rien	Nothing
+Rien trouvé.	Nothing found.
+Rien à annuler.	Nothing to undo.
+Rouvrir l’onglet	Reopen the tab
+Rouvrir l’onglet fermé	Reopen the closed tab
+Réduire   −	Zoom out   −
+Réduire ou agrandir	Zoom
+Réglage général	General setting
+Réglages	Settings
+Réinitialiser	Reset
+Répondre à « Ouvrir le dossier » des autres applications	Answer “Open folder” from other applications
+Réseau et volumes	Network and volumes
+Réseau et volumes…	Network and volumes…
+Rétablir	Restore
+Rétablir cette liste	Restore this list
+Rétablir tous les raccourcis	Restore all shortcuts
+Saisir le chemin	Type the path
+Saisir le chemin   Ctrl+L	Type the path   Ctrl+L
+Saisir une commande	Type a command
+Sans joker, le texte est cherché partout.	Without a wildcard, the text is searched anywhere.
+Sans nom	Unnamed
+Sans pochette	No cover
+Sans surveillance	Unattended
+Sauvegarde	Backup
+Sauvegarder maintenant	Back up now
+Script arrêté · dossier inaccessible	Script stopped · folder unreachable
+Scripts	Scripts
+Scripts et menus	Scripts and menus
+Scripts, barres et menus…	Scripts, toolbars and menus…
+Se connecter	Connect
+Se replie	Folds away
+Sections de l’arborescence	Tree sections
+Serveur	Server
+Seulement en vue	Only in view
+Seulement pour	Only for
+Si le nom existe	If the name exists
+Sommes de contrôle	Checksums
+Son des vidéos par défaut	Video sound on by default
+Sous-dossiers	Subfolders
+Sous-dossiers compris. Seuls les dossiers utiles sont créés.	Includes subfolders. Only the needed folders are created.
+Styles	Styles
+Styles…	Styles…
+Suite de commandes	Command sequence
+Suivant	Forward
+Suivre le dossier actif	Follow the active folder
+Suivre le thème clair ou sombre du bureau	Follow the desktop’s light or dark theme
+Supprimer	Delete
+Supprimer ce favori	Delete this favourite
+Supprimer définitivement	Delete permanently
+Supprimer définitivement…	Delete permanently…
+Supprimer le groupe et son contenu	Delete the group and its contents
+Supprimer le séparateur	Delete the separator
+Supprimer uniquement l’enregistrement de Calypso	Only deletes Calypso’s record
+Synchroniser les dossiers	Synchronise folders
+Synchroniser…	Synchronise…
+Système de fichiers	File system
+Sélection	Selection
+Sélection précédente	Previous selection
+Sélectionner	Select
+Sélectionner la même extension	Select the same extension
+Sélectionner le même nom sans extension	Select the same name without extension
+Sélectionner les dossiers	Select folders
+Sélectionner les fichiers	Select files
+Sélectionner les mêmes noms dans l’autre volet	Select the same names in the other pane
+Sélectionner par motif	Select by pattern
+Sélectionner sauf un par groupe	Select all but one per group
+Sélectionnez au moins un élément	Select at least one item
+Sélectionnez des photos, des vidéos ou de la musique.	Select photos, videos or music.
+Sélectionnez deux images	Select two pictures
+Sélectionnez d’abord un élément	Select an item first
+Sélectionnez le premier morceau, qui finit par .001	Select the first part, ending in .001
+Sélectionnez les fichiers à imprimer	Select the files to print
+Sélectionnez les éléments à renommer	Select the items to rename
+Sélectionnez un dossier	Select a folder
+Sélectionnez un fichier	Select a file
+Sélectionnez un fichier .calypso	Select a .calypso file
+Sélectionnez un fichier ordinaire	Select a regular file
+Sélectionnez un fichier ou un dossier	Select a file or a folder
+Sélectionnez un élément	Select an item
+Sélectionnez une archive	Select an archive
+Sélectionnez une archive de thème dans la liste	Select a theme archive in the list
+Sélectionnez une image	Select a picture
+Sélectionnez une photo	Select a photo
+Séparateur	Separator
+Taille	Size
+Taille de	Size from
+Taille des miniatures	Thumbnail size
+Taille du texte	Text size
+Taille d’un morceau	Size of a part
+Tapez la combinaison (Échap pour renoncer)	Press the shortcut (Esc to give up)
+Terminal	Terminal
+Terminal dans ce dossier	Terminal in this folder
+Tester	Test
+Texte et densité	Text and density
+Texte à retrouver	Text to find
+Thème clair	Light theme
+Thème clair ou sombre	Light or dark theme
+Thème du système	System theme
+Thème sombre	Dark theme
+Tirez une ligne pour la déplacer.	Drag a line to move it.
+Titre	Title
+Tout afficher	Show everything
+Tout copier	Copy all
+Tout déplier	Expand all
+Tout extraire	Extract all
+Tout replier	Collapse all
+Tout réinitialiser…	Reset everything…
+Tout rétablir	Restore all
+Tout sélectionner	Select all
+Toutes les applications	All applications
+Toutes les balises	All tags
+Toutes les clauses	All clauses
+Transferts	Transfers
+Transferts et journal	Transfers and log
+Transmettre	Send
+Trier	Sort
+Trier les nombres par valeur : image2 avant image10	Sort numbers by value: image2 before image10
+Trier par	Sort by
+Trouver les doublons…	Find duplicates…
+Trouver une commande	Find a command
+Type	Type
+Types MIME	MIME types
+Types de fichiers	File types
+Types de fichiers, par poids. Cliquer pour le détail	File types, by weight. Click for details
+Types de fichiers…	File types…
+Types d’origine	Original types
+Téléphones et appareils photo	Phones and cameras
+Un alias raccourcit un chemin. Avec « projets », taper /projets/site dans le champ d’adresse ouvre le dossier voulu.	An alias shortens a path. With “projects”, typing /projects/site in the address field opens the folder you want.
+Un arbre par volet	One tree per pane
+Un dossier par ligne (Maj+Entrée). a/b crée les deux, jour{01..31} une série.	One folder per line (Shift+Enter). a/b creates both, day{01..31} a series.
+Un lien symbolique ou un fichier spécial empêche la création.	A symbolic link or a special file prevents the creation.
+Un ou deux volets	One or two panes
+Un script automatique agit sans que vous l’ayez lancé. Il ne part pas si un autre est en cours.	An automatic script acts without being started by you. It does not start if another one is running.
+Un seul volet	Single pane
+Un style change les volets, l’arbre, l’aperçu et les vues, sans changer de dossiers.	A style changes the panes, tree, preview and views without changing folders.
+Une barre d’origine se masque seulement	An original toolbar can only be hidden
+Une copie « avant Calypso » garde chaque original.	A copy named “avant Calypso” keeps each original.
+Une icône de notification ouvre Calypso, même sans fenêtre.	A tray icon opens Calypso, even without a window.
+Une opération est encore en cours	An operation is still running
+Une paire ouvre deux dossiers côte à côte. La navigation liée et la synchronisation s’en servent.	A pair opens two folders side by side. Linked navigation and synchronisation use it.
+Une recherche ouverte d’ici est refaite aussitôt, dans ses dossiers ou dans le dossier actif.	A search opened from here runs again at once, in its folders or in the active folder.
+Une seule fenêtre	A single window
+Une seule suffit	One is enough
+Utilisateur	User
+Utiliser	Use
+Utiliser cette image	Use this picture
+Utiliser cette ligne	Use this line
+Utiliser l’index	Use the index
+Valeurs d’origine de cette page	Original values of this page
+Veille	Background service
+Verrouiller le format	Lock the format
+Verrouiller l’onglet	Lock the tab
+Verrouillée	Locked
+Vers	To
+Vide	Empty
+Vide pour un accès anonyme	Empty for anonymous access
+Vider la file	Empty the queue
+Videz d’abord ce menu	Empty this menu first
+Vie privée	Privacy
+Visionneuse dans une fenêtre	Viewer in a window
+Visionneuse plein écran	Full-screen viewer
+Visionneuse qui suit la sélection	Viewer that follows the selection
+Voir dans le dossier	Show in folder
+Volets côte à côte	Panes side by side
+Volets superposés	Stacked panes
+Volumes	Volumes
+Volumes montés	Mounted volumes
+Vos types passent avant les familles d’origine.	Your types come before the original families.
+Vous avez quitté les dossiers liés	You have left the linked folders
+Vue	View
+Vue Détails	Details view
+Vue à plat	Flat view
+Vue à plat avec dossiers	Flat view with folders
+Vue à plat · avec dossiers	Flat view · with folders
+Vue à plat · fichiers	Flat view · files
+Vue, tri, colonnes, groupes et filtre, jusqu’à 2000 dossiers.	View, sorting, columns, groups and filter, up to 2000 folders.
+Vérifier	Check
+Vérifier les sommes de contrôle	Verify checksums
+Zone cliquable	Clickable area
+au	to
+au moins	at least
+aucun	none
+cliquer pour corriger	click to fix
+de	from
+depuis la fin	from the end
+depuis moins de	less than
+dossier ouvert	open folder
+du	from
+en gardant ceux de	keeping those of
+et dans	and in
+inchangé, ou un masque : *-copie.*	unchanged, or a mask: *-copy.*
+n’importe où	anywhere
+par défaut	default
+partage/dossier	share/folder
+projets	projects
+quand 60 % des fichiers sont de ce type	when 60% of the files are of this type
+serveur.exemple.fr	server.example.com
+À supprimer	To delete
+Échelle de l’interface	Interface scale
+Écrire et vérifier	Write and verify
+Écrit le script dans le dossier ouvert	Writes the script into the open folder
+Écriture	Write
+Édition	Edit
+Éléments vides, champs et listes tenues à jour :	Empty items, fields and live lists:
+Épingler dans l’arborescence	Pin in the tree
+Étiquette	Label
+Étiquettes et notes	Labels and ratings
+Étiquettes et notes…	Labels and ratings…
+Évaluation	Rating
+à la position	at position
+Langue	Language
+Fichier	File
+Aller	Go
+Aide	Help
+SHA-256	SHA-256

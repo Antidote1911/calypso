@@ -1,0 +1,69 @@
+name: Linux AppImage
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      LZMA_API_STATIC: "1"
+      RUSTUP_TOOLCHAIN: "1.99.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check release version
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Cargo.toml version $version"
+            exit 1
+          fi
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libwayland-dev libxkbcommon-dev libgl1-mesa-dev \
+            libx11-dev libxi-dev libxcursor-dev libxrandr-dev desktop-file-utils fonts-dejavu-core
+      - name: Check formatting and run tests
+        run: |
+          cargo fmt --check
+          cargo test --release --locked
+      - name: Build and verify the AppImage
+        run: |
+          make appimage
+          app="target/appimage/Calypso-${GITHUB_REF_NAME#v}-x86_64.AppImage"
+          test "$(APPIMAGE_EXTRACT_AND_RUN=1 "$app" --version)" = "Calypso ${GITHUB_REF_NAME#v}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-x86_64
+          path: target/appimage/*
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-x86_64
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          app="Calypso-${GITHUB_REF_NAME#v}-x86_64.AppImage"
+          sha256sum --check "$app.sha256"
+          gh release create "$GITHUB_REF_NAME" "$app" "$app.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Calypso ${GITHUB_REF_NAME#v}" --generate-notes

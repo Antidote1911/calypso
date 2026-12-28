@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Calypso
+GenericName=File Manager
+GenericName[fr]=Gestionnaire de fichiers
+Comment=Browse, compare and organize files in two panes
+Comment[fr]=Parcourir, comparer et organiser des fichiers dans deux volets
+Exec=calypso %f
+Icon=calypso
+Terminal=false
+StartupNotify=false
+StartupWMClass=calypso
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+Keywords=files;directory;folders;manager;
+Keywords[fr]=fichiers;dossiers;gestionnaire;recherche;

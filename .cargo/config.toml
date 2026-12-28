@@ -1,0 +1,4 @@
+# Conserver les produits et les fichiers intermédiaires dans ce projet.
+[build]
+target-dir = "target"
+build-dir = "target"
