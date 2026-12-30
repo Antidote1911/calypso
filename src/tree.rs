@@ -1,9 +1,9 @@
-//! L'arborescence suit le dossier du volet : branches dépliées jusqu'à lui,
-//! puis défilement si sa ligne n'est pas visible.
+//! Chaque arbre suit le dossier de son volet et garde ses propres branches ouvertes.
 use super::*;
 
 #[derive(Default)]
 pub struct Follow {
+    pub expanded: BTreeSet<PathBuf>,
     /// Dernier dossier suivi. Replier ensuite une branche à la main est respecté.
     seen: Option<PathBuf>,
     /// Vrai tant que la ligne n'est pas en vue.
@@ -13,21 +13,18 @@ pub struct Follow {
     view: egui::Vec2,
 }
 
-/// Du dossier racine de l'arbre au parent de `target`.
-fn branches(target: &Path, home: &Path) -> Vec<PathBuf> {
+/// Le dossier courant et ses parents jusqu'à la racine affichée.
+fn branches(target: &Path, home: &Path) -> BTreeSet<PathBuf> {
     let root = if target.starts_with(home) {
         home
     } else {
         Path::new("/")
     };
-    let mut list: Vec<_> = target
+    target
         .ancestors()
-        .skip(1)
         .take_while(|p| p.starts_with(root))
         .map(Path::to_owned)
-        .collect();
-    list.reverse();
-    list
+        .collect()
 }
 
 /// Sous-dossiers à montrer. Celui qui mène au dossier courant reste présent même
@@ -61,6 +58,25 @@ fn scroll(offset: f32, view: f32, start: f32, size: f32, center: bool) -> Option
 }
 
 impl Follow {
+    pub fn new(home: &Path) -> Self {
+        Self {
+            expanded: BTreeSet::from([home.to_owned()]),
+            ..Self::default()
+        }
+    }
+
+    pub fn update(&mut self, current: &Path, home: &Path, enabled: bool) {
+        if !enabled {
+            self.seen = None;
+            self.pending = false;
+        } else if self.seen.as_deref() != Some(current) {
+            self.expanded = branches(current, home);
+            self.seen = Some(current.to_owned());
+            self.pending = true;
+            self.tries = 0;
+        }
+    }
+
     pub fn remember(&mut self, offset: egui::Vec2, view: egui::Vec2) {
         self.offset = offset;
         self.view = view;
@@ -68,24 +84,6 @@ impl Follow {
 }
 
 impl Calypso {
-    /// À appeler avant de construire les lignes de l'arbre.
-    pub fn follow_tree(&mut self, slot: usize, current: &Path) {
-        if !self.settings.general.tree_follow {
-            self.follow[slot] = Follow {
-                seen: None,
-                pending: false,
-                tries: 0,
-                ..std::mem::take(&mut self.follow[slot])
-            };
-            return;
-        }
-        if self.follow[slot].seen.as_deref() != Some(current) {
-            self.follow[slot].seen = Some(current.to_owned());
-            self.follow[slot].pending = true;
-            self.follow[slot].tries = 0;
-            self.expanded.extend(branches(current, &self.home));
-        }
-    }
     /// Défilement à appliquer, `row` étant la ligne et le retrait du dossier courant.
     pub fn tree_scroll(
         &mut self,
@@ -120,19 +118,50 @@ impl Calypso {
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn opens_from_home_or_root() {
-        let home = Path::new("/home/moi");
-        let list = |p: &str| branches(Path::new(p), home);
-        assert_eq!(
-            list("/home/moi/a/b"),
-            [PathBuf::from("/home/moi"), "/home/moi/a".into()]
-        );
-        assert!(list("/home/moi").is_empty());
-        assert_eq!(list("/usr/bin"), [PathBuf::from("/"), "/usr".into()]);
-        assert_eq!(list("/home/moineau"), [PathBuf::from("/"), "/home".into()]);
-        assert!(list("/").is_empty());
+    fn paths(list: &[&str]) -> BTreeSet<PathBuf> {
+        list.iter().map(PathBuf::from).collect()
     }
+
+    #[test]
+    fn only_the_current_folder_and_its_parents_stay_open() {
+        let home = Path::new("/home/moi");
+        let mut tree = Follow::new(home);
+        tree.update(Path::new("/home/moi/a/b"), home, true);
+        assert_eq!(
+            tree.expanded,
+            paths(&["/home/moi", "/home/moi/a", "/home/moi/a/b"])
+        );
+        tree.update(Path::new("/home/moi/c"), home, true);
+        assert_eq!(tree.expanded, paths(&["/home/moi", "/home/moi/c"]));
+        tree.update(home, home, true);
+        assert_eq!(tree.expanded, paths(&["/home/moi"]));
+        tree.update(Path::new("/usr/bin"), home, true);
+        assert_eq!(tree.expanded, paths(&["/", "/usr", "/usr/bin"]));
+        tree.update(Path::new("/home/moineau"), home, true);
+        assert_eq!(tree.expanded, paths(&["/", "/home", "/home/moineau"]));
+        tree.update(Path::new("/"), home, true);
+        assert_eq!(tree.expanded, paths(&["/"]));
+    }
+
+    #[test]
+    fn manual_changes_last_until_navigation_and_survive_when_follow_is_off() {
+        let home = Path::new("/m");
+        let current = Path::new("/m/a");
+        let mut tree = Follow::new(home);
+        tree.update(current, home, true);
+        tree.expanded.remove(current);
+        tree.expanded.insert("/m/b".into());
+        tree.update(current, home, true);
+        assert_eq!(tree.expanded, paths(&["/m", "/m/b"]));
+        tree.update(Path::new("/m/c"), home, true);
+        assert_eq!(tree.expanded, paths(&["/m", "/m/c"]));
+        tree.update(current, home, false);
+        assert_eq!(tree.expanded, paths(&["/m", "/m/c"]));
+        assert!(!tree.pending);
+        tree.update(current, home, true);
+        assert_eq!(tree.expanded, paths(&["/m", "/m/a"]));
+    }
+
     #[test]
     fn hidden_branch_is_kept_in_order() {
         let sub = [PathBuf::from("/m/a"), "/m/z".into()];

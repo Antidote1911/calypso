@@ -293,7 +293,7 @@ const PAGES: [&str; 12] = [
 ];
 /// Réglages de chaque page, pour la recherche.
 const WORDS: [&str; 12] = [
-    "restaurer onglets session disposition démarrage fichiers cachés arborescence arbre suivre sections racines favoris corbeille haut ctrl+tab liste fenêtre unique volet côte superposés vue détails mosaïques miniatures taille",
+    "restaurer onglets session disposition démarrage fichiers cachés arborescence arbre suivre replier branches sections racines favoris corbeille haut ctrl+tab liste fenêtre unique volet côte superposés vue détails mosaïques miniatures taille",
     "tri nombres mêler dossiers nom renommer f2 clic ouvrir sélection zone cliquable bouton central jamais montrer masquer",
     "thème sombre clair suivre bureau couleur fond texte sélection survol importer exporter copier",
     "police taille texte hauteur lignes échelle densité zoom",
@@ -595,7 +595,8 @@ impl Editor {
                     ui.add_enabled(
                         self.options.tree,
                         Checkbox::new(&mut self.options.tree_follow, t("Suivre le dossier actif")),
-                    );
+                    )
+                    .on_hover_text(t("Déplier le dossier courant et replier les autres branches à chaque changement de dossier."));
                 });
                 ui.horizontal(|ui| {
                     for (mode, label) in [

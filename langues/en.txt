@@ -310,6 +310,7 @@ Délier la navigation	Unlink navigation
 Démarrage et volets	Startup and panes
 Démarrer	Start
 Démarrer la veille avec la session	Start the background service with the session
+Déplier le dossier courant et replier les autres branches à chaque changement de dossier.	Expand the current folder and collapse other branches when you change folders.
 Déplacer	Move
 Déplacer ce qui est plus récent	Move what is newer
 Déplacer sous…	Move as…

@@ -78,7 +78,7 @@ impl Calypso {
             Some(t) if !fresh => t.text + typed.as_str(),
             _ => typed,
         };
-        if self.tree_focus && self.tree {
+        if self.tree_focus.is_some() && self.tree {
             self.tree_typed(&text);
             self.typing = Some(Typing {
                 text,

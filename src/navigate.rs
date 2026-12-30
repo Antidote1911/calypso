@@ -89,15 +89,15 @@ impl Calypso {
         self.read_tab(to, true);
     }
     /// Touches de l'arborescence. Vrai si la touche a servi.
-    pub fn tree_key(&mut self, key: Key, mods: Modifiers) -> bool {
+    pub fn tree_key(&mut self, slot: usize, key: Key, mods: Modifiers) -> bool {
         if !mods.is_none() {
             return false;
         }
         let p = self.active;
         let here = self.panes[p].tab().path.clone();
-        let rows = std::mem::take(&mut self.tree_rows);
-        let at = rows.iter().position(|(path, _)| *path == here);
-        let go = |i: Option<usize>| i.and_then(|i| rows.get(i)).map(|r| r.0.clone());
+        let rows = &self.tree_rows;
+        let at = rows.iter().position(|path| *path == here);
+        let go = |i: Option<usize>| i.and_then(|i| rows.get(i)).cloned();
         let last = rows.len().saturating_sub(1);
         let mut target = None;
         let used = match key {
@@ -118,24 +118,23 @@ impl Calypso {
                 true
             }
             Key::ArrowRight => {
-                if !self.expanded.insert(here.clone()) {
+                if !self.follow[slot].expanded.insert(here.clone()) {
                     target = go(at.map(|i| i + 1)).filter(|t| t.starts_with(&here));
                 }
                 true
             }
             Key::ArrowLeft => {
-                if !self.expanded.remove(&here) {
+                if !self.follow[slot].expanded.remove(&here) {
                     target = here.parent().map(Path::to_owned);
                 }
                 true
             }
             Key::Enter | Key::Escape | Key::Tab => {
-                self.tree_focus = false;
+                self.tree_focus = None;
                 true
             }
             _ => false,
         };
-        self.tree_rows = rows;
         if let Some(target) = target
             && target != here
         {
@@ -148,18 +147,14 @@ impl Calypso {
         let here = &self.panes[self.active].tab().path;
         let needle = clause::plain(text);
         let count = self.tree_rows.len();
-        let at = self
-            .tree_rows
-            .iter()
-            .position(|(p, _)| p == here)
-            .unwrap_or(0);
+        let at = self.tree_rows.iter().position(|p| p == here).unwrap_or(0);
         let start = if text.chars().count() == 1 {
             at + 1
         } else {
             at
         };
         let found = (0..count)
-            .map(|k| &self.tree_rows[(start + k) % count].0)
+            .map(|k| &self.tree_rows[(start + k) % count])
             .find(|p| name(p).to_lowercase().starts_with(&needle))
             .cloned();
         if let Some(path) = found

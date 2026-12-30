@@ -500,7 +500,6 @@ struct Calypso {
     hover: Option<(PathBuf, Instant)>,
     tree: bool,
     tree_width: f32,
-    expanded: BTreeSet<PathBuf>,
     children: BTreeMap<PathBuf, Vec<PathBuf>>,
     tree_epoch: u64,
     loading: BTreeSet<PathBuf>,
@@ -551,9 +550,9 @@ struct Calypso {
     /// Proposition surlignée sous le chemin.
     suggestion: usize,
     details: columns::Details,
-    /// L'arborescence reçoit les touches.
-    tree_focus: bool,
-    tree_rows: Vec<(PathBuf, bool)>,
+    /// Arbre qui reçoit les touches et chemins de ses lignes visibles.
+    tree_focus: Option<usize>,
+    tree_rows: Vec<PathBuf>,
     media_at: Instant,
 }
 
@@ -708,11 +707,10 @@ impl Calypso {
             open_roots: BTreeSet::from(["Favorites".into(), "Pinned".into()]),
             hover: None,
             tree_width: 217.,
-            expanded: BTreeSet::from([home]),
             children: BTreeMap::new(),
             tree_epoch: 0,
             loading: BTreeSet::new(),
-            follow: Default::default(),
+            follow: std::array::from_fn(|_| tree::Follow::new(&home)),
             viewer: Viewer::default(),
             preview_width: 298.,
             filter_focus: false,
@@ -726,7 +724,7 @@ impl Calypso {
             address_end: false,
             suggestion: 0,
             details: columns::Details::new(ctx),
-            tree_focus: false,
+            tree_focus: None,
             tree_rows: vec![],
             media_at: Instant::now(),
         };
@@ -842,8 +840,8 @@ impl Calypso {
     fn refresh_tree(&mut self) {
         self.tree_epoch += 1;
         self.loading.clear();
-        let expanded = &self.expanded;
-        self.children.retain(|path, _| expanded.contains(path));
+        self.children
+            .retain(|path, _| self.follow.iter().any(|tree| tree.expanded.contains(path)));
         for path in self.children.keys().cloned().collect::<Vec<_>>() {
             self.read_branch(path);
         }
@@ -2273,15 +2271,17 @@ impl Calypso {
             self.jump_typed(if mods.shift { -1 } else { 1 });
             return;
         }
-        let tree = self.tree_focus && self.tree;
-        if tree && self.tree_key(key, mods) {
+        let tree = self.tree_focus.filter(|_| self.tree);
+        if let Some(slot) = tree
+            && self.tree_key(slot, key, mods)
+        {
             self.ctx.input_mut(|input| input.consume_key(mods, key));
             return;
         }
         if let Some(action) = self.command_key(
             key,
             mods,
-            if tree {
+            if tree.is_some() {
                 keys::Spot::Tree
             } else {
                 keys::Spot::List

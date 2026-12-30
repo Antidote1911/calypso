@@ -295,9 +295,15 @@ impl Calypso {
         list
     }
     /// Lignes de l'arbre, dans l'ordre choisi.
-    pub fn tree_lines(&mut self, current: &Path) -> Vec<Row> {
+    pub fn tree_lines(&mut self, slot: usize, current: &Path) -> Vec<Row> {
         let mut rows = vec![];
         let roots = self.settings.general.roots.clone();
+        let home = if roots.contains(&Root::HomeTree) {
+            &self.home
+        } else {
+            Path::new("/")
+        };
+        self.follow[slot].update(current, home, self.settings.general.tree_follow);
         for root in roots {
             let key = format!("{root:?}");
             let open = self.open_roots.contains(&key);
@@ -324,7 +330,8 @@ impl Calypso {
                     if section(Icon::Link, pins.is_empty()) {
                         for path in pins {
                             let label = name(&path);
-                            self.branch_lines(1, path, label, Icon::Folder, current, &mut rows);
+                            let node = (1, path, label, Icon::Folder);
+                            self.branch_lines(slot, current, node, &mut rows);
                         }
                     }
                 }
@@ -390,12 +397,12 @@ impl Calypso {
                     rows.push(row);
                 }
                 Root::HomeTree => {
-                    let (path, label) = (self.home.clone(), name(&self.home));
-                    self.branch_lines(0, path, label, Icon::Home, current, &mut rows);
+                    let node = (0, self.home.clone(), name(&self.home), Icon::Home);
+                    self.branch_lines(slot, current, node, &mut rows);
                 }
                 Root::System => {
-                    let label = root.label().to_owned();
-                    self.branch_lines(0, "/".into(), label, Icon::Drive, current, &mut rows);
+                    let node = (0, "/".into(), root.label().to_owned(), Icon::Drive);
+                    self.branch_lines(slot, current, node, &mut rows);
                 }
             }
         }
@@ -434,16 +441,14 @@ impl Calypso {
     }
     fn branch_lines(
         &mut self,
-        base: usize,
-        path: PathBuf,
-        label: String,
-        icon: Icon,
+        slot: usize,
         current: &Path,
+        root: (usize, PathBuf, String, Icon),
         rows: &mut Vec<Row>,
     ) {
-        let mut nodes = vec![(base, path, label, icon)];
+        let mut nodes = vec![root];
         while let Some((depth, path, label, icon)) = nodes.pop() {
-            if self.expanded.contains(&path) && depth < 30 {
+            if self.follow[slot].expanded.contains(&path) && depth < 30 {
                 if !self.children.contains_key(&path) {
                     self.load_branch(&path);
                 }

@@ -274,10 +274,15 @@ impl Calypso {
                 || !side
                 || r.width() >= 1040.
                 || r.height() >= 350.);
+        if ui.input(|i| i.pointer.any_pressed()) || !(show_tree || dual_tree) {
+            self.tree_focus = None;
+        } else if self.tree_focus.is_some() {
+            self.tree_focus = Some(if dual_tree { self.active } else { 0 });
+        }
         if show_tree {
             let w = self.tree_width.min(r.width() * 0.26);
             let area = rect(r.left(), r.top(), w, r.height());
-            self.tree_panel(ui, area, c, self.active, &live);
+            self.tree_panel(ui, area, c, None, &live);
             let d = separator(
                 ui,
                 rect(r.left() + w, r.top(), 4., r.height()),
@@ -334,6 +339,9 @@ impl Calypso {
             if dual_tree {
                 for (p, region) in [&mut first, &mut second].into_iter().enumerate() {
                     if region.width() < 430. {
+                        if self.tree_focus == Some(p) {
+                            self.tree_focus = None;
+                        }
                         continue;
                     }
                     let w = self.tree_width.min(region.width() * 0.32);
@@ -342,7 +350,7 @@ impl Calypso {
                         &mut area,
                         rect(region.left(), region.top(), w, region.height()),
                         c,
-                        p,
+                        Some(p),
                         &live,
                     );
                     let d = separator(
@@ -363,13 +371,20 @@ impl Calypso {
         }
     }
 
-    fn tree_panel(&mut self, ui: &mut Ui, r: Rect, c: Colors, p: usize, live: &barview::Live) {
+    fn tree_panel(
+        &mut self,
+        ui: &mut Ui,
+        r: Rect,
+        c: Colors,
+        pane: Option<usize>,
+        live: &barview::Live,
+    ) {
         let head = rect(r.left(), r.top(), r.width(), 25.);
         fill(ui, head, c.face);
         text(
             ui,
             head.shrink2(vec2(5., 0.)),
-            "Arborescence",
+            t("Arborescence"),
             c.text,
             Align::LEFT,
         );
@@ -390,20 +405,25 @@ impl Calypso {
         body.min.y += 25.;
         fill(ui, body, c.bg);
         let mut area = child(ui, body, "tree");
-        let current = self.panes[p].tab().path.clone();
         // Un arbre partagé garde un seul suivi, quel que soit le volet actif.
-        let slot = if self.settings.dual_tree { p } else { 0 };
-        self.follow_tree(slot, &current);
-        let rows = self.tree_lines(&current);
-        self.tree_rows = rows
-            .iter()
-            .filter(|row| row.tree)
-            .filter_map(|row| Some((row.path.clone()?, true)))
-            .collect();
+        let p = pane.unwrap_or(self.active);
+        let slot = pane.unwrap_or(0);
+        let current = self.panes[p].tab().path.clone();
+        let rows = self.tree_lines(slot, &current);
         if ui.input(|i| i.pointer.any_pressed())
             && let Some(pos) = ui.input(|i| i.pointer.interact_pos())
+            && r.contains(pos)
+            && widgets::on_top(ui, pos)
         {
-            self.tree_focus = r.contains(pos) && widgets::on_top(ui, pos);
+            self.active = p;
+            self.tree_focus = Some(slot);
+        }
+        if self.tree_focus == Some(slot) {
+            self.tree_rows = rows
+                .iter()
+                .filter(|row| row.tree)
+                .filter_map(|row| row.path.clone())
+                .collect();
         }
         let at = rows
             .iter()
@@ -419,6 +439,12 @@ impl Calypso {
         if let Some(y) = y {
             scroll = scroll.vertical_scroll_offset(y);
         }
+        // Après le premier clic, le repli peut placer un autre dossier sous la souris.
+        let repeat = self.settings.general.tree_follow
+            && ui.input(|i| {
+                i.pointer.button_double_clicked(PointerButton::Primary)
+                    || i.pointer.button_triple_clicked(PointerButton::Primary)
+            });
         let shown = scroll.show_rows(&mut area, line_height, rows.len(), |ui, range| {
             for n in range {
                 let line = &rows[n];
@@ -459,14 +485,18 @@ impl Calypso {
                         .is_some_and(|p| row.contains(p))
                     && let Some(path) = target
                     && *expand
-                    && !self.expanded.contains(path)
+                    && !self.follow[slot].expanded.contains(path)
                     && self.hovering(path)
                 {
-                    self.expanded.insert(path.clone());
+                    self.follow[slot].expanded.insert(path.clone());
                 }
                 if hi {
                     fill(ui, row, c.selected);
-                    let strong = if self.tree_focus { 1. } else { 0.45 };
+                    let strong = if self.tree_focus == Some(slot) {
+                        1.
+                    } else {
+                        0.45
+                    };
                     outline(ui, row, BLUE.gamma_multiply(strong))
                 } else if resp.hovered() {
                     fill(ui, row, c.hover)
@@ -474,17 +504,16 @@ impl Calypso {
                 if let Some(path) = target {
                     if *expand {
                         let arrow = rect(x, row.top(), 17., line_height);
-                        let open = self.expanded.contains(path);
+                        let expanded = &mut self.follow[slot].expanded;
+                        let open = expanded.contains(path);
                         tri(ui, arrow.center(), !open, c.dim);
-                        if ui
-                            .interact(arrow, ui.make_persistent_id(("arrow", n)), Sense::click())
-                            .clicked()
-                            || resp.double_clicked()
-                        {
+                        let arrow =
+                            ui.interact(arrow, ui.make_persistent_id(("arrow", n)), Sense::click());
+                        if !repeat && (arrow.clicked() || resp.double_clicked()) {
                             if open {
-                                self.expanded.remove(path);
+                                expanded.remove(path);
                             } else {
-                                self.expanded.insert(path.clone());
+                                expanded.insert(path.clone());
                             }
                         }
                     }
@@ -493,7 +522,7 @@ impl Calypso {
                     {
                         self.pending = Some((p, a));
                     }
-                    if resp.clicked() {
+                    if !repeat && resp.clicked() {
                         self.pending = Some((p, Go(path.clone())))
                     }
                     if resp.middle_clicked() {
@@ -511,7 +540,10 @@ impl Calypso {
                     tri(ui, arrow.center(), !self.open_roots.contains(key), c.dim);
                     let arrow =
                         ui.interact(arrow, ui.make_persistent_id(("section", n)), Sense::click());
-                    if (resp.clicked() || arrow.clicked()) && !self.open_roots.remove(key) {
+                    if !repeat
+                        && (resp.clicked() || arrow.clicked())
+                        && !self.open_roots.remove(key)
+                    {
                         self.open_roots.insert(key.clone());
                     }
                     // Des dossiers lâchés sur « Favoris » y sont ajoutés.
@@ -530,6 +562,7 @@ impl Calypso {
                         });
                     }
                 } else if let Some(a) = &line.action
+                    && !repeat
                     && resp.clicked()
                 {
                     self.pending = Some((p, a.clone()));
